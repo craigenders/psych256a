@@ -1,0 +1,20 @@
+# 7.4 LINEAR GROWTH WITH PREDICTOR
+
+DATA: clinicaltrial.csv;                                  # data with names in first row
+MISSING: NA;                                              # missing value code
+CLUSTERID: person;                                        # cluster-level identifier
+ORDINAL: drug;                                            # binary and ordinal variables
+LATENT: person = b0c b1c;                                 # define latent variables
+TRANSFORM:
+  time = week - 2;
+MODEL:
+  level2:                                                 # model block label
+  b0c ~ intercept drug;                                   # level-2 model: random intercept
+  b1c ~ intercept drug;                                   # level-2 model: random slope
+  b0c ~~ b1c;                                             # random effect correlation
+  level1:                                                 # model block label
+  severity ~ intercept@b0c time@b1c;                      # level-1 model
+SIMPLE: time | drug;                                      # conditional effects
+SEED: 90291;                                              # random number seed
+BURN: 10000;                                              # warm-up iterations
+ITER: 10000;                                              # analysis iterations

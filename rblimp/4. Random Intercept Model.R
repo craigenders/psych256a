@@ -1,109 +1,85 @@
-#------------------------------------------------------------------------------#
-# LOAD R PACKAGES ----
-#------------------------------------------------------------------------------#
+# PRELIMINARIES: LOADING PACKAGES ----
 
-# load packages
-library(ggplot2)
+# rblimp sends each model to Blimp and returns the results to R
 library(rblimp)
 
-#------------------------------------------------------------------------------#
-# READ DATA ----
-#------------------------------------------------------------------------------#
+# IMPORTING DATA ----
 
-# github url for raw data
-filepath <- 'https://raw.githubusercontent.com/craigenders/mlm/main/data/PainDiary.csv'
+# store the web address of the raw data file
+filepath <- "https://raw.githubusercontent.com/craigenders/psych256a/main/data/diary.csv"
 
-# create data frame from github data
-PainDiary <- read.csv(filepath, stringsAsFactors = T)
+# read the file at that address into a data frame named diary
+diary <- read.csv(filepath)
 
-# plotting functions
-source('https://raw.githubusercontent.com/blimp-stats/blimp-book/main/misc/functions.R')
+# INTRACLASS CORRELATIONS ----
 
-#------------------------------------------------------------------------------#
-# ESTIMATE ICCS ----
-#------------------------------------------------------------------------------#
-
-# estimate icc for each level-1 variable
+# empty model for each level-1 variable, with one random intercept per variable
 model1 <- rblimp(
-  data = PainDiary,
-  clusterid = 'Person',
-  model = '{ PosAffect SleepQual Pain } ~ intercept | intercept;',
+  data = diary,
+  clusterid = 'person',
+  latent = 'person = b0c_posaff b0c_sleep b0c_pain',
+  model = '
+    level2:                                               # model block label
+    intercept -> b0c_posaff b0c_sleep b0c_pain;           # grand means
+    b0c_posaff b0c_sleep b0c_pain ~~ b0c_posaff b0c_sleep b0c_pain;  # random intercept correlations
+    level1:                                               # model block label
+    posaff ~ intercept@b0c_posaff;                        # level-1 model
+    sleep ~ intercept@b0c_sleep;                          # level-1 model
+    pain ~ intercept@b0c_pain;                            # level-1 model
+    posaff sleep pain ~~ posaff sleep pain;               # within-cluster correlations',
+  parameters = '
+    icc_posaff = b0c_posaff.totalvar / (b0c_posaff.totalvar + posaff.totalvar);
+    icc_sleep = b0c_sleep.totalvar / (b0c_sleep.totalvar + sleep.totalvar);
+    icc_pain = b0c_pain.totalvar / (b0c_pain.totalvar + pain.totalvar);',
   seed = 90291,
   burn = 10000,
-  iter = 10000
-)
+  iter = 10000,
+  nimps = 20)
 
 # print output
 output(model1)
 
-#------------------------------------------------------------------------------#
 # WITHIN-CLUSTER PREDICTORS ----
-#------------------------------------------------------------------------------#
 
-# within-person predictors and latent group mean centering
+# random intercept model with level-1 predictors centered at latent group means
 model2 <- rblimp(
-  data = PainDiary,
-  clusterid = 'Person', 
-  center = 'groupmean = SleepQual Pain',  
-  model = 'PosAffect ~ intercept SleepQual Pain | intercept',   
+  data = diary,
+  clusterid = 'person',
+  latent = 'person = b0c',
+  center = 'groupmean = sleep pain',
+  model = '
+    level2:                                               # model block label
+    b0c ~ intercept;                                      # level-2 model: random intercept
+    level1:                                               # model block label
+    posaff ~ intercept@b0c sleep pain;                    # level-1 model',
   seed = 90291,
   burn = 10000,
-  iter = 10000)
+  iter = 10000,
+  nimps = 20)
 
 # print output
 output(model2)
 
-#------------------------------------------------------------------------------#
-# BETWEEN-CLUSTER PREDICTORS ----
-#------------------------------------------------------------------------------#
+# WITHIN-CLUSTER AND BETWEEN-CLUSTER PREDICTORS ----
 
-# add level-2 predictors
+# add the latent group means and the level-2 predictors to the random intercept equation
 model3 <- rblimp(
-  data = PainDiary,
-  nominal = 'Female',
-  clusterid = 'Person', 
-  center = 'grandmean = SleepQual.mean Pain.mean Stress; groupmean = SleepQual Pain',  
-  model = 'PosAffect ~ intercept SleepQual Pain SleepQual.mean Pain.mean Female Stress | intercept',   
+  data = diary,
+  clusterid = 'person',
+  ordinal = 'female',
+  latent = 'person = b0c',
+  center = '
+    groupmean = sleep pain;                               # center at latent group means
+    grandmean = sleep.mean pain.mean stress;              # center at grand means',
+  model = '
+    level2:                                               # model block label
+    b0c ~ intercept sleep.mean pain.mean female stress;   # level-2 model: random intercept
+    level1:                                               # model block label
+    posaff ~ intercept@b0c sleep pain;                    # level-1 model',
   seed = 90291,
   burn = 10000,
-  iter = 10000)
+  iter = 10000,
+  nimps = 20)
 
 # print output
 output(model3)
-
-#------------------------------------------------------------------------------#
-# LATENT VARIABLE SPECIFICATION (MLSEM) ----
-#------------------------------------------------------------------------------#
-
-# within-person predictors and latent group mean centering
-model4 <- rblimp(
-  data = PainDiary,
-  clusterid = 'Person',  
-  latent = 'Person = beta0j', 
-  center = 'groupmean = SleepQual Pain',    
-  model = '
-   beta0j ~ intercept;
-   PosAffect ~ intercept@beta0j SleepQual Pain',   
-  seed = 90291,
-  burn = 10000,
-  iter = 10000)
-
-# print output
-output(model4)
-
-# add level-2 predictors
-model5 <- rblimp(
-  data = PainDiary,
-  nominal = 'Female',  
-  clusterid = 'Person',  
-  latent = 'Person = beta0j', 
-  center = 'groupmean = SleepQual Pain; grandmean = SleepQual.mean Pain.mean Stress',    
-  model = '
-   beta0j ~ intercept SleepQual.mean Pain.mean Female Stress;
-   PosAffect ~ intercept@beta0j SleepQual Pain',   
-  seed = 90291,
-  burn = 10000,
-  iter = 10000)
-
-# print output
-output(model5)

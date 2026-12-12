@@ -1,0 +1,18 @@
+# 5.2 RANDOM INTERCEPT MODEL
+
+DATA: worksat.csv;                                        # data with names in first row
+MISSING: NA;                                              # missing value code
+CLUSTERID: team;                                          # cluster-level identifier
+ORDINAL: male;                                            # binary and ordinal variables
+LATENT: team = b0c;                                       # define latent variables
+CENTER:
+  groupmean = lmx;                                        # center at latent group means
+  grandmean = lmx.mean climate;                           # center at grand means
+MODEL:
+  level2:                                                 # model block label
+  b0c ~ intercept lmx.mean climate;                       # level-2 model: random intercept
+  level1:                                                 # model block label
+  empower ~ intercept@b0c lmx male;                       # level-1 model
+SEED: 90291;                                              # random number seed
+BURN: 10000;                                              # warm-up iterations
+ITER: 10000;                                              # analysis iterations

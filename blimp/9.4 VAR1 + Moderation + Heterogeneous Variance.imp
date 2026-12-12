@@ -1,0 +1,27 @@
+# 9.4 VAR1 + MODERATION + HETEROGENEOUS VARIANCE
+
+DATA: diary.csv;                                          # data with names in first row
+MISSING: NA;                                              # missing value code
+CLUSTERID: person;                                        # cluster-level identifier
+TIMEID: day;                                              # occasion-level identifier
+LATENT: person = b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain;  # define latent variables
+CENTER:
+  grandmean = stress;
+MODEL:
+  level2:                                                 # model block label
+  intercept -> b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain;  # latent means
+  b1c ~ stress;                                           # stress predicts affect carryover
+  a1c ~ stress;                                           # stress predicts pain carryover
+  b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain ~~
+    b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain;      # random effect correlations
+  level1:                                                 # model block label
+  lag_posaff = posaff.lag - b0c;                          # center lagged affect at the person mean
+  lag_pain = pain.lag - a0c;                              # center lagged pain at the person mean
+  posaff ~ intercept@b0c lag_posaff@b1c lag_pain@b2c;     # level-1 model: affect
+  var(posaff) ~ intercept@lnvar_posaff;                   # person-specific residual variance
+  pain ~ intercept@a0c lag_pain@a1c lag_posaff@a2c;       # level-1 model: pain
+  var(pain) ~ intercept@lnvar_pain;                       # person-specific residual variance
+  posaff ~~ pain;                                         # level-1 residual correlation
+SEED: 90291;                                              # random number seed
+BURN: 20000;                                              # warm-up iterations
+ITER: 20000;                                              # analysis iterations

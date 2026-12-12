@@ -1,165 +1,118 @@
-#------------------------------------------------------------------------------#
-# LOAD R PACKAGES ----
-#------------------------------------------------------------------------------#
+# PRELIMINARIES: LOADING PACKAGES ----
 
-# load packages
-library(ggplot2)
+# rblimp sends each model to Blimp and returns the results to R
 library(rblimp)
 
-#------------------------------------------------------------------------------#
-# READ DATA ----
-#------------------------------------------------------------------------------#
+# IMPORTING DATA ----
 
-# github url for raw data
-filepath <- 'https://raw.githubusercontent.com/craigenders/mlm/main/data/Employee.csv'
+# store the web address of the raw data file
+filepath <- "https://raw.githubusercontent.com/craigenders/psych256a/main/data/worksat.csv"
 
-# create data frame from github data
-Employee <- read.csv(filepath, stringsAsFactors = T)
+# read the file at that address into a data frame named worksat
+worksat <- read.csv(filepath)
 
-# plotting functions
-source('https://raw.githubusercontent.com/blimp-stats/blimp-book/main/misc/functions.R')
+# INTRACLASS CORRELATIONS ----
 
-#------------------------------------------------------------------------------#
-# ESTIMATE ICCS ----
-#------------------------------------------------------------------------------#
-
-# estimate icc for each level-1 variable
+# empty model for the outcome and the level-1 predictor, with one random intercept per variable
 model1 <- rblimp(
-  data = Employee,
-  nominal = 'Male',
-  clusterid = 'Team',
-  model = '{ Empower LMX Male } ~ intercept | intercept;',
-  seed = 90291,
-  burn = 10000,
-  iter = 10000
-)
-
-# print output
-output(model1)
-
-#------------------------------------------------------------------------------#
-# RANDOM INTERCEPT MODEL ----
-#------------------------------------------------------------------------------#
-
-# random intercept model
-model2 <- rblimp(
-  data = Employee,
-  nominal = 'Male',
-  clusterid = 'Team',
-  center = 'groupmean = LMX; grandmean = LMX.mean Climate',
-  model = 'Empower ~ intercept LMX Male LMX.mean Climate | intercept;',
-  seed = 90291,
-  burn = 10000,
-  iter = 10000
-)
-
-# print output
-output(model2)
-
-#------------------------------------------------------------------------------#
-# RANDOM SLOPE MODELS ----
-#------------------------------------------------------------------------------#
-
-# random slope for lmx
-model3 <- rblimp(
-  data = Employee,
-  nominal = 'Male',
-  clusterid = 'Team',
-  center = 'groupmean = LMX; grandmean = LMX.mean Climate',
-  model = 'Empower ~ intercept LMX Male LMX.mean Climate | intercept LMX;',
-  seed = 90291,
-  burn = 10000,
-  iter = 10000
-)
-
-# print output
-output(model3)
-
-# chi-bar significance test of random slope
-chibar_test(model = model3, DV = 'Empower', IV = 'LMX')
-
-# random slope for sex
-model4 <- rblimp(
-  data = Employee,
-  nominal = 'Male',
-  clusterid = 'Team',
-  center = 'groupmean = LMX; grandmean = LMX.mean Climate',
-  model = 'Empower ~ intercept LMX Male LMX.mean Climate | intercept Male;',
-  seed = 90291,
-  burn = 10000,
-  iter = 10000
-)
-
-# print output
-output(model4)
-
-# chi-bar significance test of random slope
-chibar_test(model = model4, DV = 'Empower', IV = 'Male')
-
-#------------------------------------------------------------------------------#
-# FINAL MODEL ----
-#------------------------------------------------------------------------------#
-
-model5 <- rblimp(
-  data = Employee,
-  nominal = 'Male',
-  clusterid = 'Team',
-  center = 'groupmean = LMX; grandmean = LMX.mean Climate',
-  model = 'Empower ~ intercept LMX Male LMX.mean Climate | intercept LMX;',
-  seed = 90291,
-  burn = 10000,
-  iter = 10000
-)
-
-# print output
-output(model5)
-
-#------------------------------------------------------------------------------#
-# GRAPHING RESIDUALS FROM MULTIPLE IMPUTATIONS ----
-#------------------------------------------------------------------------------#
-
-# final model with 20 data sets
-model6 <- rblimp(
-  data = Employee,
-  nominal = 'Male',
-  clusterid = 'Team',
-  center = 'groupmean = LMX; grandmean = LMX.mean Climate',
-  model = 'Empower ~ intercept LMX Male LMX.mean Climate | intercept LMX;',
+  data = worksat,
+  clusterid = 'team',
+  latent = 'team = b0c_empower b0c_lmx',
+  model = '
+    level2:                                               # model block label
+    intercept -> b0c_empower b0c_lmx;                     # grand means
+    b0c_empower ~~ b0c_lmx;                               # random intercept correlations
+    level1:                                               # model block label
+    empower ~ intercept@b0c_empower;                      # level-1 model
+    lmx ~ intercept@b0c_lmx;                              # level-1 model
+    empower ~~ lmx;                                       # within-cluster correlations',
+  parameters = '
+    icc_empower = b0c_empower.totalvar / (b0c_empower.totalvar + empower.totalvar);
+    icc_lmx = b0c_lmx.totalvar / (b0c_lmx.totalvar + lmx.totalvar);',
   seed = 90291,
   burn = 10000,
   iter = 10000,
   nimps = 20)
 
 # print output
-output(model6)
+output(model1)
 
-# print output
-output(model6)
+# RANDOM INTERCEPT MODEL ----
 
-# get variable names from the imputed data sets
-names(model6)
-
-# plot multiply imputed residuals
-univariate_plot(vars = c('Empower[Team]','Empower$LMX[Team]','Empower.residual'), 
-                model = model6,
-                stats = T)
-
-#------------------------------------------------------------------------------#
-# LATENT VARIABLE SPECIFICATION (MLSEM) ----
-#------------------------------------------------------------------------------#
-
-model7 <- rblimp(
-  data = Employee,
-  nominal = 'Male',
-  clusterid = 'Team', 
-  latent = 'Team = beta0j beta1j',   
-  center = 'groupmean = LMX; grandmean = LMX.mean Climate;',  
+# random intercept model
+model2 <- rblimp(
+  data = worksat,
+  clusterid = 'team',
+  ordinal = 'male',
+  latent = 'team = b0c',
+  center = '
+    groupmean = lmx;                                      # center at latent group means
+    grandmean = lmx.mean climate;                         # center at grand means',
   model = '
-    beta0j ~ intercept LMX.mean Climate;
-    beta1j ~ intercept;
-    beta0j ~~ beta1j;    # correlate random intercepts and slopes
-    Empower ~ intercept@beta0j LMX@beta1j Male;',  
+    level2:                                               # model block label
+    b0c ~ intercept lmx.mean climate;                     # level-2 model: random intercept
+    level1:                                               # model block label
+    empower ~ intercept@b0c lmx male;                     # level-1 model',
   seed = 90291,
   burn = 10000,
-  iter = 10000)
-output(model7)
+  iter = 10000,
+  nimps = 20)
+
+# print output
+output(model2)
+
+# RANDOM SLOPE MODELS ----
+
+# random slope for lmx
+model3 <- rblimp(
+  data = worksat,
+  clusterid = 'team',
+  ordinal = 'male',
+  latent = 'team = b0c b1c',
+  center = '
+    groupmean = lmx;                                      # center at latent group means
+    grandmean = lmx.mean climate;                         # center at grand means',
+  model = '
+    level2:                                               # model block label
+    b0c ~ intercept lmx.mean climate;                     # level-2 model: random intercept
+    b1c ~ intercept;                                      # level-2 model: random slope
+    b0c ~~ b1c;                                           # random effect correlation
+    level1:                                               # model block label
+    empower ~ intercept@b0c lmx@b1c male;                 # level-1 model',
+  seed = 90291,
+  burn = 10000,
+  iter = 10000,
+  nimps = 20)
+
+# print output
+output(model3)
+
+# plot distributions of the random effects and level-1 residuals
+distribution_plots(model3)
+
+# plot residual diagnostics
+diagnostic_plots(model3)
+
+# random slope for sex
+model4 <- rblimp(
+  data = worksat,
+  clusterid = 'team',
+  ordinal = 'male',
+  latent = 'team = b0c b2c',
+  center = '
+    groupmean = lmx;                                      # center at latent group means
+    grandmean = lmx.mean climate;                         # center at grand means',
+  model = '
+    level2:                                               # model block label
+    b0c ~ intercept lmx.mean climate;                     # level-2 model: random intercept
+    b2c ~ intercept;                                      # level-2 model: random slope
+    b0c ~~ b2c;                                           # random effect correlation
+    level1:                                               # model block label
+    empower ~ intercept@b0c lmx male@b2c;                 # level-1 model',
+  seed = 90291,
+  burn = 10000,
+  iter = 10000,
+  nimps = 20)
+
+# print output
+output(model4)

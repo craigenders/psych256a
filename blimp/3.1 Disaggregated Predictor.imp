@@ -1,0 +1,17 @@
+# 3.1 DISAGGREGATED PREDICTOR
+
+DATA: diary.csv;                                          # data with names in first row
+MISSING: NA;                                              # missing value code
+CLUSTERID: person;                                        # cluster-level identifier
+LATENT: person = b0c;                                     # define latent variables
+CENTER:
+  groupmean = sleep;                                      # center at latent group means
+  grandmean = sleep.mean;                                 # center at grand means
+MODEL:
+  level2:                                                 # model block label
+  b0c ~ intercept sleep.mean;                             # level-2 model: random intercept
+  level1:                                                 # model block label
+  posaff ~ intercept@b0c sleep;                           # level-1 model
+SEED: 90291;                                              # random number seed
+BURN: 10000;                                              # warm-up iterations
+ITER: 10000;                                              # analysis iterations

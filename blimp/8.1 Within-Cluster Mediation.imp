@@ -1,0 +1,22 @@
+# 8.1 WITHIN-CLUSTER MEDIATION
+
+DATA: worksat.csv;                                        # data with names in first row
+MISSING: NA;                                              # missing value code
+CLUSTERID: team;                                          # cluster-level identifier
+LATENT: team = a0c a1c b0c b1c b2c;                       # define latent variables
+CENTER:
+  groupmean = lmx;
+MODEL:
+  level2:                                                 # model block label
+  intercept -> a0c a1c@a1_mean b0c b1c@b1_mean b2c;       # latent means
+  a0c b0c b2c a1c b1c ~~ a0c b0c b2c;                     # random effect correlations
+  a1c ~~ b1c@a1b1_cor;                                    # random slope correlation
+  level1:                                                 # model block label
+  empower ~ intercept@a0c lmx@a1c;                        # level-1 model: mediator
+  jobsat ~ intercept@b0c (empower - a0c)@b1c lmx@b2c;     # level-1 model: outcome
+PARAMETERS:
+  a1b1_cov = a1b1_cor * sqrt(a1c.totalvar * b1c.totalvar);  # random slope covariance
+  indirect_w = a1_mean * b1_mean + a1b1_cov;              # within-cluster indirect effect
+SEED: 90291;                                              # random number seed
+BURN: 20000;                                              # warm-up iterations
+ITER: 20000;                                              # analysis iterations

@@ -1,0 +1,18 @@
+# 7.5 QUADRATIC GROWTH
+
+DATA: clinicaltrial.csv;                                  # data with names in first row
+MISSING: NA;                                              # missing value code
+CLUSTERID: person;                                        # cluster-level identifier
+LATENT: person = b0c b1c;                                 # define latent variables
+TRANSFORM:
+  time = week - 2;
+MODEL:
+  level2:                                                 # model block label
+  b0c ~ intercept;                                        # level-2 model: random intercept
+  b1c ~ intercept;                                        # level-2 model: random slope
+  b0c ~~ b1c;                                             # random effect correlation
+  level1:                                                 # model block label
+  severity ~ intercept@b0c time@b1c time^2;               # level-1 model
+SEED: 90291;                                              # random number seed
+BURN: 10000;                                              # warm-up iterations
+ITER: 10000;                                              # analysis iterations

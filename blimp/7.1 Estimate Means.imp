@@ -1,0 +1,15 @@
+# 7.1 ESTIMATE MEANS
+
+DATA: clinicaltrial.csv;                                  # data with names in first row
+MISSING: NA;                                              # missing value code
+CLUSTERID: person;                                        # cluster-level identifier
+NOMINAL: week;                                            # nominal variables
+LATENT: person = b0c;                                     # define latent variables
+MODEL:
+  level2:                                                 # model block label
+  b0c ~ intercept;                                        # level-2 model: random intercept
+  level1:                                                 # model block label
+  severity ~ intercept@b0c week;                          # level-1 model
+SEED: 90291;                                              # random number seed
+BURN: 10000;                                              # warm-up iterations
+ITER: 10000;                                              # analysis iterations

@@ -1,0 +1,22 @@
+# 4.1 ICCS
+
+DATA: diary.csv;                                          # data with names in first row
+MISSING: NA;                                              # missing value code
+CLUSTERID: person;                                        # cluster-level identifier
+LATENT: person = b0c_posaff b0c_sleep b0c_pain;           # define latent variables
+MODEL:
+  level2:                                                 # model block label
+  intercept -> b0c_posaff b0c_sleep b0c_pain;             # grand means
+  b0c_posaff b0c_sleep b0c_pain ~~ b0c_posaff b0c_sleep b0c_pain;  # random intercept correlations
+  level1:                                                 # model block label
+  posaff ~ intercept@b0c_posaff;                          # level-1 model
+  sleep ~ intercept@b0c_sleep;                            # level-1 model
+  pain ~ intercept@b0c_pain;                              # level-1 model
+  posaff sleep pain ~~ posaff sleep pain;                 # within-cluster correlations
+PARAMETERS:
+  icc_posaff = b0c_posaff.totalvar / (b0c_posaff.totalvar + posaff.totalvar);
+  icc_sleep = b0c_sleep.totalvar / (b0c_sleep.totalvar + sleep.totalvar);
+  icc_pain = b0c_pain.totalvar / (b0c_pain.totalvar + pain.totalvar);
+SEED: 90291;                                              # random number seed
+BURN: 10000;                                              # warm-up iterations
+ITER: 10000;                                              # analysis iterations

@@ -1,0 +1,16 @@
+# 4.2 WITHIN-CLUSTER PREDICTORS
+
+DATA: diary.csv;                                          # data with names in first row
+MISSING: NA;                                              # missing value code
+CLUSTERID: person;                                        # cluster-level identifier
+LATENT: person = b0c;                                     # define latent variables
+CENTER:
+  groupmean = sleep pain;
+MODEL:
+  level2:                                                 # model block label
+  b0c ~ intercept;                                        # level-2 model: random intercept
+  level1:                                                 # model block label
+  posaff ~ intercept@b0c sleep pain;                      # level-1 model
+SEED: 90291;                                              # random number seed
+BURN: 10000;                                              # warm-up iterations
+ITER: 10000;                                              # analysis iterations

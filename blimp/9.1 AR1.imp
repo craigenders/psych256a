@@ -1,0 +1,18 @@
+# 9.1 AR1
+
+DATA: diary.csv;                                          # data with names in first row
+MISSING: NA;                                              # missing value code
+CLUSTERID: person;                                        # cluster-level identifier
+TIMEID: day;                                              # occasion-level identifier
+LATENT: person = b0c b1c;                                 # define latent variables
+MODEL:
+  level2:                                                 # model block label
+  b0c ~ intercept;                                        # level-2 model: person mean
+  b1c ~ intercept;                                        # level-2 model: carryover slope
+  b0c ~~ b1c;                                             # random effect correlation
+  level1:                                                 # model block label
+  lag_posaff = posaff.lag - b0c;                          # center lagged affect at the person mean
+  posaff ~ intercept@b0c lag_posaff@b1c;                  # level-1 model
+SEED: 90291;                                              # random number seed
+BURN: 10000;                                              # warm-up iterations
+ITER: 10000;                                              # analysis iterations

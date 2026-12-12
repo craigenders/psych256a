@@ -1,161 +1,156 @@
-#------------------------------------------------------------------------------#
-# LOAD R PACKAGES ----
-#------------------------------------------------------------------------------#
+# PRELIMINARIES: LOADING PACKAGES ----
 
-# load packages
-library(ggplot2)
+# rblimp sends each model to Blimp and returns the results to R
 library(rblimp)
 
-#------------------------------------------------------------------------------#
-# READ DATA ----
-#------------------------------------------------------------------------------#
+# IMPORTING DATA ----
 
-# github url for raw data
-filepath <- 'https://raw.githubusercontent.com/craigenders/mlm/main/data/PainDiary.csv'
+# store the web address of the raw data file
+filepath <- "https://raw.githubusercontent.com/craigenders/psych256a/main/data/diary.csv"
 
-# create data frame from github data
-PainDiary <- read.csv(filepath, stringsAsFactors = T)
+# read the file at that address into a data frame named diary
+diary <- read.csv(filepath)
 
-# plotting functions
-source('https://raw.githubusercontent.com/blimp-stats/blimp-book/main/misc/functions.R')
-
-#------------------------------------------------------------------------------#
 # AR(1) MODEL ----
-#------------------------------------------------------------------------------#
 
-# ar(1) with autoregressive effect
+# ar(1) model with a random autoregressive (carryover) slope
 model1 <- rblimp(
-  data = PainDiary,
-  clusterid = 'Person', 
-  timeid = 'Day',   
-  latent = 'Person = PosAff_PM PosAff_AR',  
+  data = diary,
+  clusterid = 'person',
+  timeid = 'day',
+  latent = 'person = b0c b1c',
   model = '
-    intercept –> PosAff_PM PosAff_AR;                      # empty model for random intercepts and ar1 slopes
-    PosAff_PM ~~ PosAff_AR;                                # correlate intercepts and slopes
-    PosAffLag = PosAffect.lag – PosAff_PM;                 # definition variable that centers lagged predictor
-    PosAffect ~ intercept@PosAff_PM PosAffLag@PosAff_AR;   # set level-1 coefficients equal to random intercepts and slopes
-  ', 
+    level2:                                               # model block label
+    b0c ~ intercept;                                      # level-2 model: person mean
+    b1c ~ intercept;                                      # level-2 model: carryover slope
+    b0c ~~ b1c;                                           # random effect correlation
+    level1:                                               # model block label
+    lag_posaff = posaff.lag - b0c;                        # center lagged affect at the person mean
+    posaff ~ intercept@b0c lag_posaff@b1c;                # level-1 model',
   seed = 90291,
   burn = 10000,
-  iter = 10000)
+  iter = 10000,
+  nimps = 20)
 
 # print output
 output(model1)
 
-#------------------------------------------------------------------------------#
 # VAR(1) MODEL ----
-#------------------------------------------------------------------------------#
 
-# var(1) with autoregressive and cross-lagged effects
+# var(1) model with random autoregressive and cross-lagged slopes
 model2 <- rblimp(
-  data = PainDiary,
-  clusterid = 'Person', 
-  timeid = 'Day',   
-  latent = 'Person = Pain_PM Pain_AR Pain_CL PosAff_PM PosAff_AR PosAff_CL',  
+  data = diary,
+  clusterid = 'person',
+  timeid = 'day',
+  latent = 'person = b0c b1c b2c a0c a1c a2c',
   model = '
-    intercept -> Pain_PM Pain_AR Pain_CL PosAff_PM PosAff_AR PosAff_CL;  # empty model for random intercepts and slopes
-    Pain_PM Pain_AR Pain_CL PosAff_PM PosAff_AR PosAff_CL ~~    
-       Pain_PM Pain_AR Pain_CL PosAff_PM PosAff_AR PosAff_CL;   # correlations
-    Pain_lag = Pain.lag - Pain_PM;               # definition variable that centers lagged predictor
-    PosAff_lag = PosAffect.lag - PosAff_PM;      # definition variable that centers lagged predictor
-    Pain ~ intercept@Pain_PM Pain_lag@Pain_AR PosAff_lag@PosAff_CL;      # set level-1 coefficients equal to random intercepts and slopes
-    PosAffect ~ intercept@PosAff_PM PosAff_lag@PosAff_AR Pain_lag@Pain_CL;  # set level-1 coefficients equal to random intercepts and slopes
-    Pain ~~ PosAffect;   # level-1 residual correlation',  
+    level2:                                               # model block label
+    intercept -> b0c b1c b2c a0c a1c a2c;                 # latent means
+    b0c b1c b2c a0c a1c a2c ~~
+      b0c b1c b2c a0c a1c a2c;                            # random effect correlations
+    level1:                                               # model block label
+    lag_posaff = posaff.lag - b0c;                        # center lagged affect at the person mean
+    lag_pain = pain.lag - a0c;                            # center lagged pain at the person mean
+    posaff ~ intercept@b0c lag_posaff@b1c lag_pain@b2c;   # level-1 model: affect
+    pain ~ intercept@a0c lag_pain@a1c lag_posaff@a2c;     # level-1 model: pain
+    posaff ~~ pain;                                       # level-1 residual correlation',
   seed = 90291,
   burn = 10000,
-  iter = 10000)
+  iter = 10000,
+  nimps = 20)
 
 # print output
 output(model2)
 
-#------------------------------------------------------------------------------#
 # VAR(1) MODEL WITH HETEROGENEOUS WITHIN-PERSON VARIATION ----
-#------------------------------------------------------------------------------#
 
-# VAR(1) with person-specific intraindividual variation
+# var(1) model with person-specific residual variances
 model3 <- rblimp(
-  data = PainDiary,
-  clusterid = 'Person', 
-  timeid = 'Day',   
-  latent = 'Person = Pain_PM Pain_AR Pain_CL Pain_LV PosAff_PM PosAff_AR PosAff_CL PosAff_LV',  
+  data = diary,
+  clusterid = 'person',
+  timeid = 'day',
+  latent = 'person = b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain',
   model = '
-    intercept -> Pain_PM Pain_AR Pain_CL Pain_LV PosAff_PM PosAff_AR PosAff_CL PosAff_LV;  # empty model for random intercepts and slopes
-    Pain_PM Pain_AR Pain_CL Pain_LV PosAff_PM PosAff_AR PosAff_CL PosAff_LV ~~    
-       Pain_PM Pain_AR Pain_CL Pain_LV PosAff_PM PosAff_AR PosAff_CL PosAff_LV;   # correlations
-    Pain_lag = Pain.lag - Pain_PM;               # definition variable that centers lagged predictor
-    PosAff_lag = PosAffect.lag - PosAff_PM;      # definition variable that centers lagged predictor
-    Pain ~ intercept@Pain_PM Pain_lag@Pain_AR PosAff_lag@PosAff_CL;      # set level-1 coefficients equal to random intercepts and slopes
-    var(Pain) ~ intercept@Pain_LV ;           # heterogeneous within-person variance
-    PosAffect ~ intercept@PosAff_PM PosAff_lag@PosAff_AR Pain_lag@Pain_CL;  # set level-1 coefficients equal to random intercepts and slopes
-    var(PosAffect) ~ intercept@PosAff_LV;    # heterogeneous within-person variance 
-    Pain ~~ PosAffect;   # level-1 residual correlation',  
+    level2:                                               # model block label
+    intercept -> b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain;  # latent means
+    b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain ~~
+      b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain;    # random effect correlations
+    level1:                                               # model block label
+    lag_posaff = posaff.lag - b0c;                        # center lagged affect at the person mean
+    lag_pain = pain.lag - a0c;                            # center lagged pain at the person mean
+    posaff ~ intercept@b0c lag_posaff@b1c lag_pain@b2c;   # level-1 model: affect
+    var(posaff) ~ intercept@lnvar_posaff;                 # person-specific residual variance
+    pain ~ intercept@a0c lag_pain@a1c lag_posaff@a2c;     # level-1 model: pain
+    var(pain) ~ intercept@lnvar_pain;                     # person-specific residual variance
+    posaff ~~ pain;                                       # level-1 residual correlation',
   seed = 90291,
   burn = 20000,
-  iter = 20000)
+  iter = 20000,
+  nimps = 20)
 
 # print output
 output(model3)
 
-#------------------------------------------------------------------------------#
 # MODERATED VAR(1) MODEL WITH HETEROGENEOUS WITHIN-PERSON VARIATION ----
-#------------------------------------------------------------------------------#
 
-# VAR(1) with person-specific intraindividual variation
+# stress moderates the autoregressive slopes
 model4 <- rblimp(
-  data = PainDiary,
-  clusterid = 'Person', 
-  timeid = 'Day',   
-  latent = 'Person = Pain_PM Pain_AR Pain_CL Pain_LV PosAff_PM PosAff_AR PosAff_CL PosAff_LV', 
+  data = diary,
+  clusterid = 'person',
+  timeid = 'day',
+  latent = 'person = b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain',
   center = 'grandmean = stress',
   model = '
-    intercept -> Pain_PM Pain_AR Pain_CL Pain_LV PosAff_PM PosAff_AR PosAff_CL PosAff_LV;  # empty model for random intercepts and slopes
-    Pain_PM Pain_AR Pain_CL Pain_LV PosAff_PM PosAff_AR PosAff_CL PosAff_LV ~~    
-       Pain_PM Pain_AR Pain_CL Pain_LV PosAff_PM PosAff_AR PosAff_CL PosAff_LV;   # correlations
-    Pain_AR ~ stress;     # autoregressive effect moderated by stress
-    PosAff_AR ~ stress;   # autoregressive effect moderated by stress
-    Pain_lag = Pain.lag - Pain_PM;               # definition variable that centers lagged predictor
-    PosAff_lag = PosAffect.lag - PosAff_PM;      # definition variable that centers lagged predictor
-    Pain ~ intercept@Pain_PM Pain_lag@Pain_AR PosAff_lag@PosAff_CL;      # set level-1 coefficients equal to random intercepts and slopes
-    var(Pain) ~ intercept@Pain_LV ;           # heterogeneous within-person variance
-    PosAffect ~ intercept@PosAff_PM PosAff_lag@PosAff_AR Pain_lag@Pain_CL;  # set level-1 coefficients equal to random intercepts and slopes
-    var(PosAffect) ~ intercept@PosAff_LV;    # heterogeneous within-person variance 
-    Pain ~~ PosAffect;   # level-1 residual correlation',  
+    level2:                                               # model block label
+    intercept -> b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain;  # latent means
+    b1c ~ stress;                                         # stress predicts affect carryover
+    a1c ~ stress;                                         # stress predicts pain carryover
+    b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain ~~
+      b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain;    # random effect correlations
+    level1:                                               # model block label
+    lag_posaff = posaff.lag - b0c;                        # center lagged affect at the person mean
+    lag_pain = pain.lag - a0c;                            # center lagged pain at the person mean
+    posaff ~ intercept@b0c lag_posaff@b1c lag_pain@b2c;   # level-1 model: affect
+    var(posaff) ~ intercept@lnvar_posaff;                 # person-specific residual variance
+    pain ~ intercept@a0c lag_pain@a1c lag_posaff@a2c;     # level-1 model: pain
+    var(pain) ~ intercept@lnvar_pain;                     # person-specific residual variance
+    posaff ~~ pain;                                       # level-1 residual correlation',
   seed = 90291,
   burn = 20000,
-  iter = 20000)
+  iter = 20000,
+  nimps = 20)
 
 # print output
 output(model4)
 
-#------------------------------------------------------------------------------#
-# VAR(1) MODEL WITH PREDICTOR OF HETEROGENEOUS WITHIN-PERSON VARIATION ----
-#------------------------------------------------------------------------------#
+# VAR(1) MODEL WITH A PREDICTOR OF WITHIN-PERSON VARIATION ----
 
-# VAR(1) with predictor of person-specific intraindividual variation
+# stress predicts the person-specific residual variances
 model5 <- rblimp(
-  data = PainDiary,
-  clusterid = 'Person', 
-  timeid = 'Day',   
-  latent = 'Person = Pain_PM Pain_AR Pain_CL Pain_LV PosAff_PM PosAff_AR PosAff_CL PosAff_LV', 
+  data = diary,
+  clusterid = 'person',
+  timeid = 'day',
+  latent = 'person = b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain',
   center = 'grandmean = stress',
   model = '
-    intercept -> Pain_PM Pain_AR Pain_CL Pain_LV PosAff_PM PosAff_AR PosAff_CL PosAff_LV;  # empty model for random intercepts and slopes
-    Pain_PM Pain_AR Pain_CL Pain_LV PosAff_PM PosAff_AR PosAff_CL PosAff_LV ~~    
-       Pain_PM Pain_AR Pain_CL Pain_LV PosAff_PM PosAff_AR PosAff_CL PosAff_LV;   # correlations
-    Pain_LV ~ stress;     # heterogeneous within-person variance w predictor
-    PosAff_LV ~ stress;   # heterogeneous within-person variance w predictor
-    Pain_lag = Pain.lag - Pain_PM;               # definition variable that centers lagged predictor
-    PosAff_lag = PosAffect.lag - PosAff_PM;      # definition variable that centers lagged predictor
-    Pain ~ intercept@Pain_PM Pain_lag@Pain_AR PosAff_lag@PosAff_CL;      # set level-1 coefficients equal to random intercepts and slopes
-    var(Pain) ~ intercept@Pain_LV;           # heterogeneous within-person variance
-    PosAffect ~ intercept@PosAff_PM PosAff_lag@PosAff_AR Pain_lag@Pain_CL;  # set level-1 coefficients equal to random intercepts and slopes
-    var(PosAffect) ~ intercept@PosAff_LV;    # heterogeneous within-person variance
-    Pain ~~ PosAffect;   # level-1 residual correlation',  
+    level2:                                               # model block label
+    intercept -> b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain;  # latent means
+    lnvar_posaff ~ stress;                                # stress predicts affect variability
+    lnvar_pain ~ stress;                                  # stress predicts pain variability
+    b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain ~~
+      b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain;    # random effect correlations
+    level1:                                               # model block label
+    lag_posaff = posaff.lag - b0c;                        # center lagged affect at the person mean
+    lag_pain = pain.lag - a0c;                            # center lagged pain at the person mean
+    posaff ~ intercept@b0c lag_posaff@b1c lag_pain@b2c;   # level-1 model: affect
+    var(posaff) ~ intercept@lnvar_posaff;                 # person-specific residual variance
+    pain ~ intercept@a0c lag_pain@a1c lag_posaff@a2c;     # level-1 model: pain
+    var(pain) ~ intercept@lnvar_pain;                     # person-specific residual variance
+    posaff ~~ pain;                                       # level-1 residual correlation',
   seed = 90291,
   burn = 20000,
-  iter = 20000)
+  iter = 20000,
+  nimps = 20)
 
 # print output
 output(model5)
-
-

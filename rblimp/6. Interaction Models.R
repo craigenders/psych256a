@@ -1,64 +1,68 @@
-#------------------------------------------------------------------------------#
-# LOAD R PACKAGES ----
-#------------------------------------------------------------------------------#
+# PRELIMINARIES: LOADING PACKAGES ----
 
-# load packages
-library(ggplot2)
+# rblimp sends each model to Blimp and returns the results to R
 library(rblimp)
 
-#------------------------------------------------------------------------------#
-# READ DATA ----
-#------------------------------------------------------------------------------#
+# IMPORTING DATA ----
 
-# github url for raw data
-filepath <- 'https://raw.githubusercontent.com/craigenders/mlm/main/data/Employee.csv'
+# store the web address of the raw data file
+filepath <- "https://raw.githubusercontent.com/craigenders/psych256a/main/data/worksat.csv"
 
-# create data frame from github data
-Employee <- read.csv(filepath, stringsAsFactors = T)
+# read the file at that address into a data frame named worksat
+worksat <- read.csv(filepath)
 
-# plotting functions
-source('https://raw.githubusercontent.com/blimp-stats/blimp-book/main/misc/functions.R')
-
-#------------------------------------------------------------------------------#
 # RANDOM SLOPE MODEL ----
-#------------------------------------------------------------------------------#
 
 # random slope for lmx
 model1 <- rblimp(
-  data = Employee,
-  nominal = 'Male',
-  clusterid = 'Team',
-  center = 'groupmean = LMX; grandmean = LMX.mean Climate',
-  model = 'Empower ~ intercept LMX Male LMX.mean Climate | intercept LMX;',
+  data = worksat,
+  clusterid = 'team',
+  ordinal = 'male',
+  latent = 'team = b0c b1c',
+  center = '
+    groupmean = lmx;                                      # center at latent group means
+    grandmean = lmx.mean climate;                         # center at grand means',
+  model = '
+    level2:                                               # model block label
+    b0c ~ intercept lmx.mean climate;                     # level-2 model: random intercept
+    b1c ~ intercept;                                      # level-2 model: random slope
+    b0c ~~ b1c;                                           # random effect correlation
+    level1:                                               # model block label
+    empower ~ intercept@b0c lmx@b1c male;                 # level-1 model',
   seed = 90291,
   burn = 10000,
-  iter = 10000
-)
+  iter = 10000,
+  nimps = 20)
 
 # print output
 output(model1)
 
-#------------------------------------------------------------------------------#
-# MODERATED MODEL WITH CROSS-LEVEL AND BETWEEN-LEVEL INTERACTIONS ----
-#------------------------------------------------------------------------------#
+# CROSS-LEVEL AND BETWEEN-LEVEL INTERACTIONS ----
 
-# interactive model
+# climate moderates the within-team and between-team effects of lmx
 model2 <- rblimp(
-  data = Employee,
-  nominal = 'Male',
-  clusterid = 'Team',    
-  center = 'groupmean = LMX; grandmean = Male LMX.mean Climate',   
-  model = 'Empower ~ LMX Male LMX.mean Climate LMX*Climate LMX.mean*Climate | LMX', 
-  simple = 'LMX | Climate; LMX.mean | Climate;',
+  data = worksat,
+  clusterid = 'team',
+  ordinal = 'male',
+  latent = 'team = b0c b1c',
+  center = '
+    groupmean = lmx;                                      # center at latent group means
+    grandmean = lmx.mean climate;                         # center at grand means',
+  model = '
+    level2:                                               # model block label
+    b0c ~ intercept lmx.mean climate lmx.mean*climate;    # level-2 model: random intercept
+    b1c ~ intercept climate;                              # level-2 model: random slope
+    b0c ~~ b1c;                                           # random effect correlation
+    level1:                                               # model block label
+    empower ~ intercept@b0c lmx@b1c male;                 # level-1 model',
+  simple = 'lmx | climate; lmx.mean | climate',
   seed = 90291,
   burn = 10000,
-  iter = 20000)
+  iter = 20000,
+  nimps = 20)
 
 # print output
 output(model2)
 
 # plot simple slopes
-simple_plot(Empower ~ LMX | Climate, model = model2)
-
-
-
+simple_plot(empower ~ lmx | climate, model2)

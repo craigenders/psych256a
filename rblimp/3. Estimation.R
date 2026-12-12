@@ -1,78 +1,86 @@
-#------------------------------------------------------------------------------#
-# LOAD R PACKAGES ----
-#------------------------------------------------------------------------------#
+# PRELIMINARIES: LOADING PACKAGES ----
 
-# load packages
-library(ggplot2)
-library(lme4)
+# rblimp sends each model to Blimp and returns the results to R
 library(rblimp)
-library(rockchalk)
 
-#------------------------------------------------------------------------------#
-# READ DATA ----
-#------------------------------------------------------------------------------#
+# lme4 provides lmer() for fiml and reml estimation
+library(lme4)
 
-# github url for raw data
-filepath <- 'https://raw.githubusercontent.com/craigenders/mlm/main/data/PainDiary.csv'
+# IMPORTING DATA ----
 
-# create data frame from github data
-PainDiary <- read.csv(filepath, stringsAsFactors = T)
+# store the web address of the raw data file
+filepath <- "https://raw.githubusercontent.com/craigenders/psych256a/main/data/diary.csv"
 
-# plotting functions
-source('https://raw.githubusercontent.com/blimp-stats/blimp-book/main/misc/functions.R')
+# read the file at that address into a data frame named diary
+diary <- read.csv(filepath)
 
-#------------------------------------------------------------------------------#
-# GROUP MEAN CENTER FOR FIML AND REML  ----
-#------------------------------------------------------------------------------#
+# FIML AND REML WITH ARITHMETIC GROUP MEANS ----
 
-# within-cluster (group mean) center sleep quality and add cluster-specific arithmetic group means to the data
-PainDiary <- gmc(PainDiary, c("SleepQual"), by = c("Person"), FUN = mean, suffix = c(".meanj", ".w"), fulldataframe = T)
+# person means of sleep quality, ignoring days with missing sleep scores
+diary$sleep.meanc <- ave(diary$sleep, diary$person, FUN = function(x) mean(x, na.rm = TRUE))
 
-# center the level-2 group means
-PainDiary$SleepQual.meanj.cent <- PainDiary$SleepQual.meanj - mean(PainDiary$SleepQual)
+# within-person deviations from the person means
+diary$sleep.w <- diary$sleep - diary$sleep.meanc
 
-#------------------------------------------------------------------------------#
-# FIML AND REML  ----
-#------------------------------------------------------------------------------#
+# center the person means at the grand mean
+diary$sleep.meanc.cgm <- diary$sleep.meanc - mean(diary$sleep, na.rm = TRUE)
 
-# fiml with arithmetic (manifest) group means
-fiml <- lmer(PosAffect ~ SleepQual.w + SleepQual.meanj.cent + (1 | Person), data = PainDiary,  REML = F)
+# fiml estimation with arithmetic (manifest) group means
+fiml <- lmer(posaff ~ sleep.w + sleep.meanc.cgm + (1 | person), data = diary, REML = FALSE)
 summary(fiml)
 
-# reml with arithmetic (manifest) group means
-reml <- lmer(PosAffect ~ SleepQual.w + SleepQual.meanj.cent + (1 | Person), data = PainDiary,  REML = T)
-summary(reml, ddf = "Kenward-Roger")
+# reml estimation with arithmetic (manifest) group means
+reml <- lmer(posaff ~ sleep.w + sleep.meanc.cgm + (1 | person), data = diary, REML = TRUE)
+summary(reml)
 
-#------------------------------------------------------------------------------#
-# MCMC ESTIMATION ----
-#------------------------------------------------------------------------------#
+# MCMC ESTIMATION WITH LATENT GROUP MEANS ----
 
-# disaggregated model with within-person and between-person sleep as a predictor
+# disaggregated model with within-person and between-person sleep
 model1 <- rblimp(
-  data = PainDiary,
-  clusterid = 'Person', 
-  center = 'grandmean = SleepQual.mean; groupmean = SleepQual',  
-  model = 'PosAffect ~ intercept SleepQual SleepQual.mean | intercept',   
+  data = diary,
+  clusterid = 'person',
+  latent = 'person = b0c',
+  center = '
+    groupmean = sleep;                                    # center at latent group means
+    grandmean = sleep.mean;                               # center at grand means',
+  model = '
+    level2:                                               # model block label
+    b0c ~ intercept sleep.mean;                           # level-2 model: random intercept
+    level1:                                               # model block label
+    posaff ~ intercept@b0c sleep;                         # level-1 model',
   seed = 90291,
   burn = 10000,
-  iter = 10000)
+  iter = 10000,
+  nimps = 20)
 
 # print output
 output(model1)
 
-# trace plot of first 1000 iterations
+# trace plots of the first 1000 iterations
 trace_plot(model1) + ggplot2::xlim(0, 1000)
 
-#------------------------------------------------------------------------------#
-# GRAPHING RESIDUALS FROM MULTIPLE IMPUTATIONS ----
-#------------------------------------------------------------------------------#
+# plot distributions of the random effects and level-1 residuals
+distribution_plots(model1)
 
-# disaggregated model with within-person and between-person sleep as a predictor
+# plot residual diagnostics
+diagnostic_plots(model1)
+
+# HETEROGENEOUS VARIATION MODEL ----
+
+# hev option gives each person a separate level-1 residual variance
 model2 <- rblimp(
-  data = PainDiary,
-  clusterid = 'Person', 
-  center = 'grandmean = SleepQual.mean; groupmean = SleepQual',  
-  model = 'PosAffect ~ intercept SleepQual SleepQual.mean | intercept',   
+  data = diary,
+  clusterid = 'person',
+  latent = 'person = b0c',
+  center = '
+    groupmean = sleep;                                    # center at latent group means
+    grandmean = sleep.mean;                               # center at grand means',
+  model = '
+    level2:                                               # model block label
+    b0c ~ intercept sleep.mean;                           # level-2 model: random intercept
+    level1:                                               # model block label
+    posaff ~ intercept@b0c sleep;                         # level-1 model',
+  options = 'hev',
   seed = 90291,
   burn = 10000,
   iter = 10000,
@@ -80,41 +88,3 @@ model2 <- rblimp(
 
 # print output
 output(model2)
-
-# get variable names from the imputed data sets
-names(model2)
-
-# plot multiply imputed residuals
-univariate_plot(vars = c('PosAffect[Person]','PosAffect.residual'), 
-                model = model2,
-                stats = T)
-
-# plot standardized residuals vs. predictors (check for linearity)
-bivariate_plot(PosAffect.residual ~ SleepQual, 
-               model = model2,
-               standardize = 'y')
-
-bivariate_plot(PosAffect[Person] ~ SleepQual.mean[Person], 
-               model = model2,
-               standardize = 'y')
-
-#------------------------------------------------------------------------------#
-# HETEROGENEOUS VARIATION MODEL ----
-#------------------------------------------------------------------------------#
-
-# hev option gives cluster-specific level-1 variances
-model3 <- rblimp(
-  data = PainDiary,
-  clusterid = 'Person', 
-  center = 'grandmean = SleepQual.mean; groupmean = SleepQual',  
-  model = 'PosAffect ~ intercept SleepQual SleepQual.mean | intercept',   
-  seed = 90291,
-  burn = 10000,
-  iter = 10000,
-  options = 'hev')
-
-# print output
-output(model3)
-
-
-

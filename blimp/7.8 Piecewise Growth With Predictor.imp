@@ -1,0 +1,21 @@
+# 7.8 PIECEWISE GROWTH WITH PREDICTOR
+
+DATA: clinicaltrial.csv;                                  # data with names in first row
+MISSING: NA;                                              # missing value code
+CLUSTERID: person;                                        # cluster-level identifier
+ORDINAL: drug;                                            # binary and ordinal variables
+LATENT: person = b0c b2c;                                 # define latent variables
+TRANSFORM:
+  time = week - 2;                                        # center time at week 2
+  phase1 = ifelse(time < 0, time, 0);                     # time before week 2
+  phase2 = ifelse(time < 0, 0, time);                     # time after week 2
+MODEL:
+  level2:                                                 # model block label
+  b0c ~ intercept drug;                                   # level-2 model: random intercept
+  b2c ~ intercept drug;                                   # level-2 model: random slope
+  b0c ~~ b2c;                                             # random effect correlation
+  level1:                                                 # model block label
+  severity ~ intercept@b0c phase1 phase2@b2c phase1*drug;  # level-1 model
+SEED: 90291;                                              # random number seed
+BURN: 10000;                                              # warm-up iterations
+ITER: 10000;                                              # analysis iterations
