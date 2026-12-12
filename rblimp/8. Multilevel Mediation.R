@@ -1,14 +1,12 @@
-# PRELIMINARIES: LOADING PACKAGES ----
+# LOAD PACKAGES ----
 
-# rblimp sends each model to Blimp and returns the results to R
+# packages
 library(rblimp)
 
-# IMPORTING DATA ----
+# READ DATA ----
 
-# store the web address of the raw data file
+# read data from github
 filepath <- "https://raw.githubusercontent.com/craigenders/psych256a/main/data/worksat.csv"
-
-# read the file at that address into a data frame named worksat
 worksat <- read.csv(filepath)
 
 # 1-1-1 MODEL: WITHIN-CLUSTER MEDIATION ----
@@ -37,6 +35,12 @@ model1 <- rblimp(
 
 # print output
 output(model1)
+
+# PLOTS FOR MODEL 1 ----
+
+# residual distributions, standardized residual index plots, within-cluster spread
+subset(distribution_plots(model1), "residual")
+subset(diagnostic_plots(model1), "index|cluster_variance")
 
 # plot the posterior distribution of the indirect effect
 posterior_plot(model1, 'indirect_w')
@@ -71,6 +75,12 @@ model2 <- rblimp(
 
 # print output
 output(model2)
+
+# PLOTS FOR MODEL 2 ----
+
+# residual distributions, standardized residual index plots, within-cluster spread
+subset(distribution_plots(model2), "residual")
+subset(diagnostic_plots(model2), "index|cluster_variance")
 
 # plot the posterior distribution of the indirect effect
 posterior_plot(model2, 'indirect_w')

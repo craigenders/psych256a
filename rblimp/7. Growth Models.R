@@ -1,14 +1,12 @@
-# PRELIMINARIES: LOADING PACKAGES ----
+# LOAD PACKAGES ----
 
-# rblimp sends each model to Blimp and returns the results to R
+# packages
 library(rblimp)
 
-# IMPORTING DATA ----
+# READ DATA ----
 
-# store the web address of the raw data file
+# read data from github
 filepath <- "https://raw.githubusercontent.com/craigenders/psych256a/main/data/clinicaltrial.csv"
-
-# read the file at that address into a data frame named clinicaltrial
 clinicaltrial <- read.csv(filepath)
 
 # REPEATED MEASURES ANALYSIS ----
@@ -31,6 +29,12 @@ model1 <- rblimp(
 
 # print output
 output(model1)
+
+# PLOTS FOR MODEL 1 ----
+
+# residual distributions, standardized residual index plots, within-cluster spread
+subset(distribution_plots(model1), "residual")
+subset(diagnostic_plots(model1), "index|cluster_variance")
 
 # LINEAR GROWTH MODEL ----
 
@@ -55,6 +59,12 @@ model2 <- rblimp(
 # print output
 output(model2)
 
+# PLOTS FOR MODEL 2 ----
+
+# residual distributions, standardized residual index plots, within-cluster spread
+subset(distribution_plots(model2), "residual")
+subset(diagnostic_plots(model2), "index|cluster_variance")
+
 # GROUP-BY-TIME REPEATED MEASURES ANALYSIS ----
 
 # estimate the mean at each week for each drug condition
@@ -76,6 +86,12 @@ model3 <- rblimp(
 
 # print output
 output(model3)
+
+# PLOTS FOR MODEL 3 ----
+
+# residual distributions, standardized residual index plots, within-cluster spread
+subset(distribution_plots(model3), "residual")
+subset(diagnostic_plots(model3), "index|cluster_variance")
 
 # LINEAR GROWTH MODEL WITH A TIME-INVARIANT PREDICTOR ----
 
@@ -102,10 +118,16 @@ model4 <- rblimp(
 # print output
 output(model4)
 
+# PLOTS FOR MODEL 4 ----
+
+# residual distributions, standardized residual index plots, within-cluster spread
+subset(distribution_plots(model4), "residual")
+subset(diagnostic_plots(model4), "index|cluster_variance")
+
 # plot group-specific trajectories
 simple_plot(severity ~ time | drug, model4)
 
-# QUADRATIC GROWTH MODELS ----
+# QUADRATIC GROWTH MODEL WITH A FIXED CURVATURE TERM ----
 
 # quadratic growth model with a fixed curvature term
 model5 <- rblimp(
@@ -127,6 +149,14 @@ model5 <- rblimp(
 
 # print output
 output(model5)
+
+# PLOTS FOR MODEL 5 ----
+
+# residual distributions, standardized residual index plots, within-cluster spread
+subset(distribution_plots(model5), "residual")
+subset(diagnostic_plots(model5), "index|cluster_variance")
+
+# QUADRATIC GROWTH MODEL WITH DRUG CONDITION AS A PREDICTOR ----
 
 # quadratic growth model with drug condition as a predictor
 model6 <- rblimp(
@@ -150,7 +180,13 @@ model6 <- rblimp(
 # print output
 output(model6)
 
-# PIECEWISE GROWTH MODELS ----
+# PLOTS FOR MODEL 6 ----
+
+# residual distributions, standardized residual index plots, within-cluster spread
+subset(distribution_plots(model6), "residual")
+subset(diagnostic_plots(model6), "index|cluster_variance")
+
+# PIECEWISE GROWTH MODEL WITH A RANDOM SLOPE FOR THE SECOND PHASE ----
 
 # piecewise growth model with a random slope for the second phase
 model7 <- rblimp(
@@ -176,6 +212,14 @@ model7 <- rblimp(
 # print output
 output(model7)
 
+# PLOTS FOR MODEL 7 ----
+
+# residual distributions, standardized residual index plots, within-cluster spread
+subset(distribution_plots(model7), "residual")
+subset(diagnostic_plots(model7), "index|cluster_variance")
+
+# PIECEWISE GROWTH MODEL WITH DRUG CONDITION AS A PREDICTOR ----
+
 # piecewise growth model with drug condition as a predictor
 model8 <- rblimp(
   data = clinicaltrial,
@@ -200,3 +244,9 @@ model8 <- rblimp(
 
 # print output
 output(model8)
+
+# PLOTS FOR MODEL 8 ----
+
+# residual distributions, standardized residual index plots, within-cluster spread
+subset(distribution_plots(model8), "residual")
+subset(diagnostic_plots(model8), "index|cluster_variance")

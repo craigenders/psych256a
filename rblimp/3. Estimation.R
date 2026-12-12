@@ -1,35 +1,25 @@
-# PRELIMINARIES: LOADING PACKAGES ----
+# LOAD PACKAGES ----
 
-# rblimp sends each model to Blimp and returns the results to R
+# packages
 library(rblimp)
-
-# lme4 provides lmer() for fiml and reml estimation
 library(lme4)
 
-# IMPORTING DATA ----
+# READ DATA ----
 
-# store the web address of the raw data file
+# read data from github
 filepath <- "https://raw.githubusercontent.com/craigenders/psych256a/main/data/diary.csv"
-
-# read the file at that address into a data frame named diary
 diary <- read.csv(filepath)
 
 # FIML AND REML WITH ARITHMETIC GROUP MEANS ----
 
-# person means of sleep quality, ignoring days with missing sleep scores
+# person means of sleep, within-person deviations, grand mean centered person means
 diary$sleep.meanc <- ave(diary$sleep, diary$person, FUN = function(x) mean(x, na.rm = TRUE))
-
-# within-person deviations from the person means
 diary$sleep.w <- diary$sleep - diary$sleep.meanc
-
-# center the person means at the grand mean
 diary$sleep.meanc.cgm <- diary$sleep.meanc - mean(diary$sleep, na.rm = TRUE)
 
-# fiml estimation with arithmetic (manifest) group means
+# fiml and reml estimation with arithmetic group means
 fiml <- lmer(posaff ~ sleep.w + sleep.meanc.cgm + (1 | person), data = diary, REML = FALSE)
 summary(fiml)
-
-# reml estimation with arithmetic (manifest) group means
 reml <- lmer(posaff ~ sleep.w + sleep.meanc.cgm + (1 | person), data = diary, REML = TRUE)
 summary(reml)
 
@@ -56,14 +46,14 @@ model1 <- rblimp(
 # print output
 output(model1)
 
+# PLOTS FOR MODEL 1 ----
+
+# residual distributions, standardized residual index plots, within-cluster spread
+subset(distribution_plots(model1), "residual")
+subset(diagnostic_plots(model1), "index|cluster_variance")
+
 # trace plots of the first 1000 iterations
 trace_plot(model1) + ggplot2::xlim(0, 1000)
-
-# plot distributions of the random effects and level-1 residuals
-distribution_plots(model1)
-
-# plot residual diagnostics
-diagnostic_plots(model1)
 
 # HETEROGENEOUS VARIATION MODEL ----
 
@@ -88,3 +78,9 @@ model2 <- rblimp(
 
 # print output
 output(model2)
+
+# PLOTS FOR MODEL 2 ----
+
+# residual distributions, standardized residual index plots, within-cluster spread
+subset(distribution_plots(model2), "residual")
+subset(diagnostic_plots(model2), "index|cluster_variance")
