@@ -1,4 +1,4 @@
-# 1.1 EMPTY MODEL
+# 1.1 UNCONDITIONAL MODEL
 
 DATA: diary.csv;                                          # data with names in first row
 MISSING: NA;                                              # missing value code

@@ -9,7 +9,7 @@ library(rblimp)
 filepath <- "https://raw.githubusercontent.com/craigenders/psych256a/main/data/diary.csv"
 diary <- read.csv(filepath)
 
-# EMPTY MODEL ----
+# UNCONDITIONAL MODEL ----
 
 # empty model with a random intercept to estimate the icc
 model1 <- rblimp(
