@@ -932,7 +932,7 @@ render_rsquare <- function(x, digits = 3) {
     )
     unc <- attr(x, "uncentered")
     if (length(unc)) cli::cli_alert_info(
-        "Not centered within clusters: {.val {unc}}. Their full variance counts at level 1."
+        "Not centered within clusters: {unc}. {?Its/Their} full variance counts at level 1."
     )
     invisible(x)
 }
