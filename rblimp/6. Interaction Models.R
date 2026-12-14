@@ -1,7 +1,8 @@
 # LOAD PACKAGES ----
 
-# packages
+# packages and r-square function
 library(rblimp)
+source('https://raw.githubusercontent.com/craigenders/psych256a/main/rights-sterba/rsquare_mlm.R')
 
 # READ DATA ----
 
@@ -32,8 +33,9 @@ model1 <- rblimp(
   iter = 10000,
   nimps = 20)
 
-# print output
+# print output, r-square decomposition
 output(model1)
+rsquare_mlm(model1, 'empower')
 
 # PLOTS FOR MODEL 1 ----
 
@@ -59,14 +61,15 @@ model2 <- rblimp(
     b0c ~~ b1c;                                           # random effect correlation
     level1:                                               # model block label
     empower ~ intercept@b0c lmx@b1c male;                 # level-1 model',
-  simple = 'lmx | climate; lmx.mean | climate',
+  simple = 'lmx | climate',
   seed = 90291,
   burn = 10000,
-  iter = 20000,
+  iter = 10000,
   nimps = 20)
 
-# print output
+# print output, r-square decomposition
 output(model2)
+rsquare_mlm(model2, 'empower')
 
 # PLOTS FOR MODEL 2 ----
 

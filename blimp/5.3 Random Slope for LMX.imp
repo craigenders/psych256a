@@ -15,6 +15,7 @@ MODEL:
   b0c ~~ b1c;                                             # random effect correlation
   level1:                                                 # model block label
   empower ~ intercept@b0c lmx@b1c male;                   # level-1 model
+SIMPLE: lmx | b1c@quantile;                               # slopes at the 16th, 50th, and 84th percentiles of b1c
 SEED: 90291;                                              # random number seed
 BURN: 10000;                                              # warm-up iterations
 ITER: 10000;                                              # analysis iterations

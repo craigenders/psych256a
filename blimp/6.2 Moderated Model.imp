@@ -15,7 +15,7 @@ MODEL:
   b0c ~~ b1c;                                             # random effect correlation
   level1:                                                 # model block label
   empower ~ intercept@b0c lmx@b1c male;                   # level-1 model
-SIMPLE: lmx | climate; lmx.mean | climate;                # conditional effects
+SIMPLE: lmx | climate;                                    # conditional effects
 SEED: 90291;                                              # random number seed
 BURN: 10000;                                              # warm-up iterations
-ITER: 20000;                                              # analysis iterations
+ITER: 10000;                                              # analysis iterations

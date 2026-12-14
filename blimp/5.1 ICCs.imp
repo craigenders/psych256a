@@ -3,18 +3,21 @@
 DATA: worksat.csv;                                        # data with names in first row
 MISSING: NA;                                              # missing value code
 CLUSTERID: team;                                          # cluster-level identifier
-LATENT: team = b0c_empower b0c_lmx;                       # define latent variables
+ORDINAL: male;                                            # binary and ordinal variables
+LATENT: team = b0c_empower b0c_lmx b0c_male;              # define latent variables
 MODEL:
   level2:                                                 # model block label
-  intercept -> b0c_empower b0c_lmx;                       # grand means
-  b0c_empower ~~ b0c_lmx;                                 # random intercept correlations
+  intercept -> b0c_empower b0c_lmx b0c_male;              # grand means
+  b0c_empower b0c_lmx b0c_male ~~ b0c_empower b0c_lmx b0c_male;  # random intercept correlations
   level1:                                                 # model block label
   empower ~ intercept@b0c_empower;                        # level-1 model
   lmx ~ intercept@b0c_lmx;                                # level-1 model
-  empower ~~ lmx;                                         # within-cluster correlations
+  male ~ intercept@b0c_male;                              # level-1 model (probit)
+  empower lmx male ~~ empower lmx male;                   # within-cluster correlations
 PARAMETERS:
   icc_empower = b0c_empower.totalvar / (b0c_empower.totalvar + empower.totalvar);
   icc_lmx = b0c_lmx.totalvar / (b0c_lmx.totalvar + lmx.totalvar);
+  icc_male = b0c_male.totalvar / (b0c_male.totalvar + 1);
 SEED: 90291;                                              # random number seed
 BURN: 10000;                                              # warm-up iterations
 ITER: 10000;                                              # analysis iterations
