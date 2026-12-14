@@ -949,3 +949,17 @@ print.blimp_rsquare <- function(x, digits = attr(x, "digits"), ...) {
     render_rsquare(x, digits)
     invisible(x)
 }
+
+# LOADER FOR USE OUTSIDE RBLIMP ----
+
+# when the file is sourced (not part of the package), point its functions at
+# rblimp's namespace so they can use the package's internal helpers
+if (!isNamespace(topenv())) {
+    for (.f in c('rsquare_mlm', grep('^rsquare_mlm_', ls(), value = TRUE),
+                 'render_rsquare', 'print.blimp_rsquare')) {
+        .fn <- get(.f)
+        environment(.fn) <- asNamespace('rblimp')
+        assign(.f, .fn)
+    }
+    rm(.f, .fn)
+}

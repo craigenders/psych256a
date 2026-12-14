@@ -18,11 +18,8 @@ blimp_nightly <- '/applications/blimp/blimp-nightly'
 blimp_regular <- '/applications/blimp/blimp'   # set to the regular build's path
 set_blimp(blimp_nightly)
 
-# load the corrected function inside rblimp's namespace, as it would be inside the package
-rsq_env <- new.env(parent = asNamespace('rblimp'))
-sys.source('rsquare_mlm.R', envir = rsq_env)
-rsquare_mlm <- rsq_env$rsquare_mlm
-registerS3method('print', 'blimp_rsquare', rsq_env$print.blimp_rsquare)
+# rights and sterba r-square function
+source('rsquare_mlm.R')
 
 # blimp's proportion variance explained block for an outcome in the old syntax
 pve_block <- function(model) {

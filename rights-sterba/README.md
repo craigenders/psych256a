@@ -4,15 +4,11 @@
 
 ## Use
 
-Until the function is in rblimp, load it inside rblimp's namespace so it can use the package's internal helpers:
+Until the function is in rblimp, source the file after loading rblimp. A block at the end of the file lets the function use rblimp's internal helpers (delete it when the function moves into the package):
 
 ```r
 library(rblimp)
-
-rsq_env <- new.env(parent = asNamespace('rblimp'))
-sys.source('rsquare_mlm.R', envir = rsq_env)
-rsquare_mlm <- rsq_env$rsquare_mlm
-registerS3method('print', 'blimp_rsquare', rsq_env$print.blimp_rsquare)
+source('rsquare_mlm.R')
 
 # fit the model with saved imputations, then
 rsquare_mlm(model, 'empower')

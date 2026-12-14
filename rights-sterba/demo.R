@@ -1,15 +1,10 @@
 # LOAD PACKAGES AND FUNCTION ----
 
-# packages, blimp location (regular build), working directory (the rights-sterba folder)
+# packages and blimp location (regular build)
 library(rblimp)
-set_blimp('/applications/blimp/blimp')
-fdir::set()
 
-# load rsquare_mlm() inside rblimp's namespace so it can use the package's internal helpers
-rsq_env <- new.env(parent = asNamespace('rblimp'))
-sys.source('rsquare_mlm.R', envir = rsq_env)
-rsquare_mlm <- rsq_env$rsquare_mlm
-registerS3method('print', 'blimp_rsquare', rsq_env$print.blimp_rsquare)
+# rights and sterba r-square function
+source('https://raw.githubusercontent.com/craigenders/psych256a/main/rights-sterba/rsquare_mlm.R')
 
 # READ DATA ----
 
@@ -43,19 +38,9 @@ model <- rblimp(
 # print output
 output(model)
 
-# R-SQUARE DECOMPOSITION ----
-
 # rights and sterba variance decomposition for the level-1 outcome
 rsquare_mlm(model, 'empower')
 
-# DISTRIBUTION AND DIAGNOSTIC PLOTS ----
-
 # distributions of the imputed variables and random effects
-dplots <- distribution_plots(model)
-dplots
-names(dplots)
-
-# residual diagnostic plots
-rplots <- diagnostic_plots(model)
-rplots
-names(rplots)
+distribution_plots(model)
+diagnostic_plots(model)
