@@ -31,17 +31,10 @@ model1 <- rblimp(
     icc_pain = b0c_pain.totalvar / (b0c_pain.totalvar + pain.totalvar);',
   seed = 90291,
   burn = 10000,
-  iter = 10000,
-  nimps = 20)
+  iter = 10000)
 
 # print output
 output(model1)
-
-# PLOTS FOR MODEL 1 ----
-
-# residual distributions, standardized residual index plots, within-cluster spread
-subset(distribution_plots(model1), "residual")
-subset(diagnostic_plots(model1), "index|cluster_variance")
 
 # WITHIN-CLUSTER PREDICTORS ----
 
@@ -58,17 +51,10 @@ model2 <- rblimp(
     posaff ~ intercept@b0c sleep pain;                    # level-1 model',
   seed = 90291,
   burn = 10000,
-  iter = 10000,
-  nimps = 20)
+  iter = 10000)
 
 # print output
 output(model2)
-
-# PLOTS FOR MODEL 2 ----
-
-# residual distributions, standardized residual index plots, within-cluster spread
-subset(distribution_plots(model2), "residual")
-subset(diagnostic_plots(model2), "index|cluster_variance")
 
 # WITHIN-CLUSTER AND BETWEEN-CLUSTER PREDICTORS ----
 
@@ -94,8 +80,32 @@ model3 <- rblimp(
 # print output
 output(model3)
 
-# PLOTS FOR MODEL 3 ----
+# CHECKING ASSUMPTIONS FOR MODEL 3 ----
 
-# residual distributions, standardized residual index plots, within-cluster spread
-subset(distribution_plots(model3), "residual")
-subset(diagnostic_plots(model3), "index|cluster_variance")
+# distribution and diagnostic plots
+distribution_plots(model3)
+diagnostic_plots(model3)
+
+# HETEROGENEOUS VARIATION MODEL ----
+
+# hev option gives each person a separate level-1 residual variance
+model4 <- rblimp(
+  data = diary,
+  clusterid = 'person',
+  ordinal = 'female',
+  latent = 'person = b0c',
+  center = '
+    groupmean = sleep pain;                               # center at latent group means
+    grandmean = sleep.mean pain.mean stress;              # center at grand means',
+  model = '
+    level2:                                               # model block label
+    b0c ~ intercept sleep.mean pain.mean female stress;   # level-2 model: random intercept
+    level1:                                               # model block label
+    posaff ~ intercept@b0c sleep pain;                    # level-1 model',
+  options = 'hev',
+  seed = 90291,
+  burn = 10000,
+  iter = 10000)
+
+# print output
+output(model4)

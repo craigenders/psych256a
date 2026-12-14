@@ -32,9 +32,9 @@ output(model1)
 
 # PLOTS FOR MODEL 1 ----
 
-# residual distributions, standardized residual index plots, within-cluster spread
-subset(distribution_plots(model1), "residual")
-subset(diagnostic_plots(model1), "index|cluster_variance")
+# distribution and diagnostic plots
+distribution_plots(model1)
+diagnostic_plots(model1)
 
 # LINEAR GROWTH MODEL ----
 
@@ -61,9 +61,9 @@ output(model2)
 
 # PLOTS FOR MODEL 2 ----
 
-# residual distributions, standardized residual index plots, within-cluster spread
-subset(distribution_plots(model2), "residual")
-subset(diagnostic_plots(model2), "index|cluster_variance")
+# distribution and diagnostic plots
+distribution_plots(model2)
+diagnostic_plots(model2)
 
 # GROUP-BY-TIME REPEATED MEASURES ANALYSIS ----
 
@@ -89,9 +89,9 @@ output(model3)
 
 # PLOTS FOR MODEL 3 ----
 
-# residual distributions, standardized residual index plots, within-cluster spread
-subset(distribution_plots(model3), "residual")
-subset(diagnostic_plots(model3), "index|cluster_variance")
+# distribution and diagnostic plots
+distribution_plots(model3)
+diagnostic_plots(model3)
 
 # LINEAR GROWTH MODEL WITH A TIME-INVARIANT PREDICTOR ----
 
@@ -120,9 +120,9 @@ output(model4)
 
 # PLOTS FOR MODEL 4 ----
 
-# residual distributions, standardized residual index plots, within-cluster spread
-subset(distribution_plots(model4), "residual")
-subset(diagnostic_plots(model4), "index|cluster_variance")
+# distribution and diagnostic plots
+distribution_plots(model4)
+diagnostic_plots(model4)
 
 # plot group-specific trajectories
 simple_plot(severity ~ time | drug, model4)
@@ -152,9 +152,9 @@ output(model5)
 
 # PLOTS FOR MODEL 5 ----
 
-# residual distributions, standardized residual index plots, within-cluster spread
-subset(distribution_plots(model5), "residual")
-subset(diagnostic_plots(model5), "index|cluster_variance")
+# distribution and diagnostic plots
+distribution_plots(model5)
+diagnostic_plots(model5)
 
 # QUADRATIC GROWTH MODEL WITH DRUG CONDITION AS A PREDICTOR ----
 
@@ -182,9 +182,9 @@ output(model6)
 
 # PLOTS FOR MODEL 6 ----
 
-# residual distributions, standardized residual index plots, within-cluster spread
-subset(distribution_plots(model6), "residual")
-subset(diagnostic_plots(model6), "index|cluster_variance")
+# distribution and diagnostic plots
+distribution_plots(model6)
+diagnostic_plots(model6)
 
 # PIECEWISE GROWTH MODEL WITH A RANDOM SLOPE FOR THE SECOND PHASE ----
 
@@ -214,9 +214,9 @@ output(model7)
 
 # PLOTS FOR MODEL 7 ----
 
-# residual distributions, standardized residual index plots, within-cluster spread
-subset(distribution_plots(model7), "residual")
-subset(diagnostic_plots(model7), "index|cluster_variance")
+# distribution and diagnostic plots
+distribution_plots(model7)
+diagnostic_plots(model7)
 
 # PIECEWISE GROWTH MODEL WITH DRUG CONDITION AS A PREDICTOR ----
 
@@ -247,6 +247,6 @@ output(model8)
 
 # PLOTS FOR MODEL 8 ----
 
-# residual distributions, standardized residual index plots, within-cluster spread
-subset(distribution_plots(model8), "residual")
-subset(diagnostic_plots(model8), "index|cluster_variance")
+# distribution and diagnostic plots
+distribution_plots(model8)
+diagnostic_plots(model8)

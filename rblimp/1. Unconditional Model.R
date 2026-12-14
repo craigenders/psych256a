@@ -33,6 +33,6 @@ output(model1)
 
 # PLOTS FOR MODEL 1 ----
 
-# residual distributions, standardized residual index plots, within-cluster spread
-subset(distribution_plots(model1), "residual")
-subset(diagnostic_plots(model1), "index|cluster_variance")
+# distribution and diagnostic plots
+distribution_plots(model1)
+diagnostic_plots(model1)

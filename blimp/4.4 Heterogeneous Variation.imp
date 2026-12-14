@@ -1,17 +1,18 @@
-# 3.2 HETEROGENEOUS VARIATION
+# 4.4 HETEROGENEOUS VARIATION
 
 DATA: diary.csv;                                          # data with names in first row
 MISSING: NA;                                              # missing value code
 CLUSTERID: person;                                        # cluster-level identifier
+ORDINAL: female;                                          # binary and ordinal variables
 LATENT: person = b0c;                                     # define latent variables
 CENTER:
-  groupmean = sleep;                                      # center at latent group means
-  grandmean = sleep.mean;                                 # center at grand means
+  groupmean = sleep pain;                                 # center at latent group means
+  grandmean = sleep.mean pain.mean stress;                # center at grand means
 MODEL:
   level2:                                                 # model block label
-  b0c ~ intercept sleep.mean;                             # level-2 model: random intercept
+  b0c ~ intercept sleep.mean pain.mean female stress;     # level-2 model: random intercept
   level1:                                                 # model block label
-  posaff ~ intercept@b0c sleep;                           # level-1 model
+  posaff ~ intercept@b0c sleep pain;                      # level-1 model
 OPTIONS: hev;                                             # heterogeneous within-cluster variances
 SEED: 90291;                                              # random number seed
 BURN: 10000;                                              # warm-up iterations

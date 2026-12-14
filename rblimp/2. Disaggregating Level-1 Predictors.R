@@ -29,17 +29,10 @@ model1 <- rblimp(
     icc_sleep = b0c_sleep.totalvar / (b0c_sleep.totalvar + sleep.totalvar);',
   seed = 90291,
   burn = 10000,
-  iter = 10000,
-  nimps = 20)
+  iter = 10000)
 
 # print output
 output(model1)
-
-# PLOTS FOR MODEL 1 ----
-
-# residual distributions, standardized residual index plots, within-cluster spread
-subset(distribution_plots(model1), "residual")
-subset(diagnostic_plots(model1), "index|cluster_variance")
 
 # WITHIN-CLUSTER PREDICTOR ----
 
@@ -56,17 +49,10 @@ model2 <- rblimp(
     posaff ~ intercept@b0c sleep;                         # level-1 model',
   seed = 90291,
   burn = 10000,
-  iter = 10000,
-  nimps = 20)
+  iter = 10000)
 
 # print output
 output(model2)
-
-# PLOTS FOR MODEL 2 ----
-
-# residual distributions, standardized residual index plots, within-cluster spread
-subset(distribution_plots(model2), "residual")
-subset(diagnostic_plots(model2), "index|cluster_variance")
 
 # BETWEEN-CLUSTER PREDICTOR ----
 
@@ -83,17 +69,10 @@ model3 <- rblimp(
     posaff ~ intercept@b0c;                               # level-1 model',
   seed = 90291,
   burn = 10000,
-  iter = 10000,
-  nimps = 20)
+  iter = 10000)
 
 # print output
 output(model3)
-
-# PLOTS FOR MODEL 3 ----
-
-# residual distributions, standardized residual index plots, within-cluster spread
-subset(distribution_plots(model3), "residual")
-subset(diagnostic_plots(model3), "index|cluster_variance")
 
 # WITHIN-CLUSTER AND BETWEEN-CLUSTER PREDICTORS ----
 
@@ -112,14 +91,7 @@ model4 <- rblimp(
     posaff ~ intercept@b0c sleep;                         # level-1 model',
   seed = 90291,
   burn = 10000,
-  iter = 10000,
-  nimps = 20)
+  iter = 10000)
 
 # print output
 output(model4)
-
-# PLOTS FOR MODEL 4 ----
-
-# residual distributions, standardized residual index plots, within-cluster spread
-subset(distribution_plots(model4), "residual")
-subset(diagnostic_plots(model4), "index|cluster_variance")

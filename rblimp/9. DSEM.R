@@ -35,9 +35,9 @@ output(model1)
 
 # PLOTS FOR MODEL 1 ----
 
-# residual distributions, standardized residual index plots, within-cluster spread
-subset(distribution_plots(model1), "residual")
-subset(diagnostic_plots(model1), "index|cluster_variance")
+# distribution and diagnostic plots
+distribution_plots(model1)
+diagnostic_plots(model1)
 
 # VAR(1) MODEL ----
 
@@ -68,9 +68,9 @@ output(model2)
 
 # PLOTS FOR MODEL 2 ----
 
-# residual distributions, standardized residual index plots, within-cluster spread
-subset(distribution_plots(model2), "residual")
-subset(diagnostic_plots(model2), "index|cluster_variance")
+# distribution and diagnostic plots
+distribution_plots(model2)
+diagnostic_plots(model2)
 
 # VAR(1) MODEL WITH HETEROGENEOUS WITHIN-PERSON VARIATION ----
 
@@ -103,9 +103,9 @@ output(model3)
 
 # PLOTS FOR MODEL 3 ----
 
-# residual distributions, standardized residual index plots, within-cluster spread
-subset(distribution_plots(model3), "residual")
-subset(diagnostic_plots(model3), "index|cluster_variance")
+# distribution and diagnostic plots
+distribution_plots(model3)
+diagnostic_plots(model3)
 
 # MODERATED VAR(1) MODEL WITH HETEROGENEOUS WITHIN-PERSON VARIATION ----
 
@@ -141,9 +141,9 @@ output(model4)
 
 # PLOTS FOR MODEL 4 ----
 
-# residual distributions, standardized residual index plots, within-cluster spread
-subset(distribution_plots(model4), "residual")
-subset(diagnostic_plots(model4), "index|cluster_variance")
+# distribution and diagnostic plots
+distribution_plots(model4)
+diagnostic_plots(model4)
 
 # VAR(1) MODEL WITH A PREDICTOR OF WITHIN-PERSON VARIATION ----
 
@@ -179,6 +179,6 @@ output(model5)
 
 # PLOTS FOR MODEL 5 ----
 
-# residual distributions, standardized residual index plots, within-cluster spread
-subset(distribution_plots(model5), "residual")
-subset(diagnostic_plots(model5), "index|cluster_variance")
+# distribution and diagnostic plots
+distribution_plots(model5)
+diagnostic_plots(model5)
