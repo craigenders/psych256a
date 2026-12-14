@@ -10,7 +10,7 @@ Claude wrote `rsquare_mlm()`, and GPT reviewed it in two rounds. Claude fixed ea
 | The level tables were labeled within/between, but they allocate terms by the predictor's level. | Kept by design (see below). The documentation says so, and the output lists level-1 predictors that are not centered within clusters. |
 | Loadings in variance models were ignored. | The function no longer models the variance equation. When the residual variance varies across clusters (`options = 'hev'` or `var()`), it uses Blimp's `<y> Variance Mean` draws. |
 | A second random intercept at a level was dropped. | Stops with an error. |
-| Discrete and transformed outcomes were accepted. | Ordinal, nominal, count, dropout, and transformed outcomes (e.g., `ln(y)`) stop with an error. |
+| Discrete and transformed outcomes were accepted. | Count, dropout, and transformed outcomes (e.g., `ln(y)`) stop with an error. Binary and ordinal outcomes were later supported on the latent response scale (see validation below). |
 | Lags of the outcome that enter through definition variables were missed. | Definition variables are expanded recursively, and every predictor that can reach the equation is checked. |
 | Modeled level-2 variables were treated as second level-1 outcomes. | A modeled variable counts as a level-1 outcome only if it varies within clusters. |
 | Random effects with estimated loadings were treated as observed predictors. | A random effect loading must be fixed at 1, or the function stops. |
@@ -43,7 +43,13 @@ GPT confirmed the round-one fixes and raised seven more items, all of them fixed
 | Three-level growth (predictors / L2 intercepts / L2 slopes / L3 intercepts / L3 slopes / residual) | .272 / .179 / .007 / .074 / .013 / .450 | .271 / .179 / .007 / .075 / .013 / .450 |
 | Heterogeneous variance, level-1 residual | 1.6307 (`Variance Mean`) | 1.6307 |
 
-The function rejected the mediation and ordinal models, as intended.
+| Binary probit `turnover` (coefficients / intercepts / residual) | .185 / .022 / .788 | .185 / .022 / .788 |
+| Seven-category probit `jobsat`, random slope (coefficients / intercepts / slopes / residual) | .259 / .042 / .034 / .660 | .259 / .047 / .031 / .657 |
+| Binary logistic `turnover` (coefficients / intercepts / residual) | .039 / .019 / .941 | .165 / .021 / .809 |
+
+The function rejected the mediation model, as intended.
+
+**Logistic discrepancy.** For the binary logistic model, the intercept and residual rows agree, but Blimp's older syntax reports a coefficients row about one fifth of the function's. The function's value agrees with the probit fit of the same model: logit coefficients are about 1.6 to 1.8 times probit coefficients, which puts the fixed-part variance near .6 to .75 on the logit scale, and the function gives .67. Blimp's row implies about .14. This points to the R-square calculation for logistic outcomes in Blimp's older syntax, which should be checked.
 
 ## Limitations
 
@@ -51,4 +57,5 @@ The function rejected the mediation and ordinal models, as intended.
 - The decomposition assumes that random effects are independent of the predictors. The function's checks catch the known ways a model can violate this, but not every possible latent-variable path.
 - Grand-mean centering uses each imputed data set's mean rather than Blimp's estimated mean.
 - Level variances exclude covariances between terms at different levels, so they need not sum exactly to the total.
+- Multicategorical nominal outcomes are not supported. Blimp does not allow category-specific random effects in the latent specification, so its mixed-model syntax is the way to get those decompositions.
 - Possible additions to rblimp: a `diag_grandmean_vars()` helper, and access to definition variables from the fitted object.

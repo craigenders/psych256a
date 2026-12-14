@@ -26,13 +26,17 @@
 #'     (e.g., `b1c ~ w`), which enter the fixed part as products;
 #'   \item ordinal and nominal predictors (dummy codes such as `x.2`);
 #'   \item predictors centered in the equation or in a definition variable;
+#'   \item binary and ordinal outcomes (probit link, `ORDINAL`) and binary
+#'     logistic outcomes (`NOMINAL` or `logit()`), decomposing the latent
+#'     response variance, whose level-1 residual variance is fixed at 1 (probit)
+#'     or \eqn{\pi^2/3} (logit);
 #'   \item heterogeneous level-1 residual variance (a variance model such as
 #'     `var(y) ~ intercept@lnvar`, or `options = 'hev'`), using Blimp's average
 #'     residual variance (`Mean Residual Var.` in the output).
 #' }
 #'
-#' Models outside this scope stop with an error: discrete or transformed
-#' outcomes, more than one level-1 outcome (e.g., mediation or vector
+#' Models outside this scope stop with an error: count and multicategorical
+#' nominal outcomes, other transformed outcomes, more than one level-1 outcome (e.g., mediation or vector
 #' autoregressive models), the outcome's own lag as a predictor
 #' (autoregressive models), random effect latent variables entered with an
 #' estimated or non-unit loading, and more than one random intercept at a
@@ -326,19 +330,37 @@ rsquare_mlm_structure <- function(model, outcome) {
     latents <- names(lat_cluster)
     lat_level <- stats::setNames(match(lat_cluster, clusters) + 1L, latents)
 
-    # Continuous, untransformed outcome
+    # Outcome type and link: continuous (estimated residual variance), ordinal
+    # (probit, latent response residual variance fixed at 1), or binary nominal
+    # or logit() (logistic, residual variance fixed at pi^2/3)
     ob <- diag_outcome_base(outcome)
-    if (ob$kind != "mean" || ob$base != outcome) throw_error(
-        "{.fn rsquare_mlm} does not support transformed outcomes such as {.val {outcome}}"
-    )
-    discrete <- diag_discrete_vars(model, c("ordinal", "nominal", "count"))
-    if (tolower(outcome) %in% tolower(discrete)) throw_error(c(
-        "{.fn rsquare_mlm} requires a continuous outcome.",
-        "i" = "{.val {outcome}} is declared ordinal, nominal, or count (or is a dropout indicator)."
+    if (ob$kind != "mean" || ob$base != outcome) throw_error(c(
+        "{.fn rsquare_mlm} does not support transformed outcomes such as {.val {outcome}}",
+        "i" = "For a logistic model, give the variable name (e.g., {.val {ob$base}})."
     ))
-    terms <- rsquare_mlm_eq_terms(est_names, outcome)
+    if (tolower(outcome) %in% tolower(diag_discrete_vars(model, "count"))) throw_error(
+        "{.fn rsquare_mlm} does not support count outcomes"
+    )
+    lhs <- unique(sub(" ~ .*$", "", grep(" ~ ", est_names, value = TRUE)))
+    eq <- outcome
+    link <- if (tolower(outcome) %in% tolower(diag_discrete_vars(model, "ordinal"))) "probit"
+        else if (tolower(outcome) %in% tolower(diag_discrete_vars(model, "nominal"))) "logit"
+        else "identity"
+    if (paste0("logit(", outcome, ")") %in% lhs) {
+        eq <- paste0("logit(", outcome, ")")
+        link <- "logit"
+    } else if (link == "logit" && !(outcome %in% lhs)) {
+        pre <- paste0(outcome, ".")
+        cats <- lhs[startsWith(lhs, pre) & grepl("^[0-9]+$", substring(lhs, nchar(pre) + 1))]
+        if (length(cats) > 1) throw_error(c(
+            "{.fn rsquare_mlm} supports binary nominal outcomes only.",
+            "i" = "{.val {outcome}} has {length(cats)} category equations ({.val {cats}}), which cannot have category-specific random effects in the latent specification.",
+            "i" = "Fit the model with the mixed-model syntax (e.g., {.code {outcome} ~ x | intercept}); Blimp prints a decomposition for each category."
+        ))
+        if (length(cats) == 1) eq <- cats
+    }
+    terms <- rsquare_mlm_eq_terms(est_names, eq)
     if (length(terms) == 0) {
-        lhs <- unique(sub(" ~ .*$", "", grep(" ~ ", est_names, value = TRUE)))
         base <- vapply(lhs, \(x) diag_outcome_base(x)$base, "")
         if (any(base == outcome & lhs != outcome)) throw_error(c(
             "{.fn rsquare_mlm} does not support transformed outcomes.",
@@ -349,7 +371,7 @@ rsquare_mlm_structure <- function(model, outcome) {
 
     # One level-1 outcome: other modeled variables must be constant within level-2 clusters
     tt <- diag_term_table(model)
-    others <- setdiff(unique(tt$base[tt$kind == "mean"]), c(outcome, latents))
+    others <- setdiff(unique(tt$base[tt$kind == "mean"]), c(outcome, eq, latents))
     for (o in others) {
         col <- diag_resolve_column(o, frames[[1]])
         higher <- !is.na(col) && all(vapply(frames, \(d) {
@@ -396,7 +418,7 @@ rsquare_mlm_structure <- function(model, outcome) {
     }
 
     for (t in terms) {
-        lab <- paste0(outcome, " ~ ", t)
+        lab <- paste0(eq, " ~ ", t)
         sl <- rsquare_mlm_split_latent(t, latents)
         if (t == "Intercept") next
         if (is.null(sl)) {
@@ -424,6 +446,8 @@ rsquare_mlm_structure <- function(model, outcome) {
 
     parts <- list(
         outcome = outcome,
+        eq = eq,
+        link = link,
         clusters = clusters,
         nlevels = length(clusters) + 1L,
         latents = latents,
@@ -641,7 +665,11 @@ rsquare_mlm_components <- function(model, parts) {
         )
     }
 
-    sigma2 <- draws(rsquare_mlm_resid_label(est_names, parts$outcome))
+    sigma2 <- switch(parts$link,
+        identity = draws(rsquare_mlm_resid_label(est_names, parts$eq)),
+        probit = rep(1, nd),
+        logit = rep(pi^2 / 3, nd)
+    )
 
     # Predictor moments from each imputation, and the level of each term
     frames <- imputation_frames(model)
@@ -930,6 +958,13 @@ render_rsquare <- function(x, digits = 3) {
     cli::cli_alert_info(
         "Predictor moments are computed from {attr(x, 'nimps')} imputed data sets, each approximately paired with an equal block of iterations."
     )
+    link <- attr(x, "structure")$link
+    if (identical(link, "probit")) cli::cli_alert_info(
+        "Probit model: the level-1 residual variance of the latent response is fixed at 1."
+    )
+    if (identical(link, "logit")) cli::cli_alert_info(
+        "Logistic model: the level-1 residual variance of the latent response is fixed at pi^2/3 = 3.29."
+    )
     unc <- attr(x, "uncentered")
     if (length(unc)) cli::cli_alert_info(
         "Not centered within clusters: {unc}. {?Its/Their} full variance counts at level 1."
@@ -954,7 +989,7 @@ print.blimp_rsquare <- function(x, digits = attr(x, "digits"), ...) {
 
 # when the file is sourced (not part of the package), point its functions at
 # rblimp's namespace so they can use the package's internal helpers
-if (!isNamespace(topenv())) {
+if (identical(environment(), globalenv())) {
     for (.f in c('rsquare_mlm', grep('^rsquare_mlm_', ls(), value = TRUE),
                  'render_rsquare', 'print.blimp_rsquare')) {
         .fn <- get(.f)

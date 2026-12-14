@@ -1,6 +1,6 @@
 # rsquare_mlm(): R-square decomposition for multilevel models
 
-`rsquare_mlm()` decomposes the model-implied variance of a level-1 outcome in a two- or three-level Blimp model fit with the latent variable specification. It reports the proportions due to fixed slopes, random intercept variation, random slope variation, and level-1 residual variation, relative to the total variance and to the variance at each level (Rights & Sterba, 2019). It follows rblimp's conventions and uses rblimp's internal helpers.
+`rsquare_mlm()` decomposes the model-implied variance of a continuous, binary, or ordinal level-1 outcome in a two- or three-level Blimp model fit with the latent variable specification. It reports the proportions due to fixed slopes, random intercept variation, random slope variation, and level-1 residual variation, relative to the total variance and to the variance at each level (Rights & Sterba, 2019). It follows rblimp's conventions and uses rblimp's internal helpers.
 
 ## Use
 
@@ -28,7 +28,7 @@ The model must be fit with `nimps` (e.g., `nimps = 20`), because the predictor c
 
 ## Status
 
-Checked against Blimp's older mixed-model syntax, row by row: two-level models with one and two random slopes (including an uncentered slope predictor), a two-level equation with a predictor centered at another variable's random intercept, and a three-level growth model. Heterogeneous within-cluster variance matches Blimp's `Variance Mean` exactly. The `options = 'hev'` model currently needs the regular Blimp build.
+Checked against Blimp's older mixed-model syntax, row by row: two-level models with one and two random slopes (including an uncentered slope predictor), a two-level equation with a predictor centered at another variable's random intercept, and a three-level growth model. Heterogeneous within-cluster variance matches Blimp's `Variance Mean` exactly. Binary and ordinal probit outcomes match Blimp's latent response decomposition. Binary logistic outcomes (residual variance π²/3) agree on the random intercept and residual rows, but Blimp's older syntax reports a much smaller coefficients row; see `REVIEW.md`. Multicategorical nominal outcomes are not supported, because the latent specification cannot give each category its own random effects; Blimp's mixed-model syntax prints a decomposition for each category. The `options = 'hev'` model currently needs the regular Blimp build.
 
 ## References
 

@@ -169,12 +169,108 @@ med <- rblimp(
   seed = 90291, burn = 5000, iter = 5000, nimps = 20)
 try(rsquare_mlm(med, 'jobsat'))
 
-# ordinal outcome
-ord <- rblimp(
+
+# 6. BINARY AND ORDINAL OUTCOMES ----
+
+# the function decomposes the latent response variance, with the level-1
+# residual variance fixed at 1 (probit) or pi^2/3 (logit). the probit models
+# match blimp's older syntax. for the logistic model, blimp's older syntax
+# reports a coefficients row about one fifth of the function's (and of what
+# the probit fit implies); the intercept and residual rows agree.
+
+# logistic (turnover on the nominal line)
+
+# old syntax: r-square printed by blimp
+old_logit <- rblimp(
   data = worksat,
   clusterid = 'team',
-  ordinal = 'turnover',
+  ordinal = 'male',
+  nominal = 'turnover',
+  center = 'groupmean = lmx; grandmean = lmx.mean climate;',
+  model = 'turnover ~ intercept lmx male lmx.mean climate | intercept',
+  seed = 90291,
+  burn = 20000,
+  iter = 20000)
+
+# latent specification: r-square from the function
+lat_logit <- rblimp(
+  data = worksat,
+  clusterid = 'team',
+  ordinal = 'male',
+  nominal = 'turnover',
   latent = 'team = b0c',
-  model = 'turnover ~ intercept@b0c lmx;',
-  seed = 90291, burn = 5000, iter = 5000, nimps = 20)
-try(rsquare_mlm(ord, 'turnover'))
+  center = 'groupmean = lmx; grandmean = lmx.mean climate;',
+  model = '
+    b0c ~ intercept lmx.mean climate;
+    turnover ~ intercept@b0c lmx male;',
+  seed = 90291,
+  burn = 20000,
+  iter = 20000,
+  nimps = 20)
+
+# binary probit (turnover on the ordinal line)
+
+# old syntax: r-square printed by blimp
+old_probit <- rblimp(
+  data = worksat,
+  clusterid = 'team',
+  ordinal = 'turnover male',
+  center = 'groupmean = lmx; grandmean = lmx.mean climate;',
+  model = 'turnover ~ intercept lmx male lmx.mean climate | intercept',
+  seed = 90291,
+  burn = 20000,
+  iter = 20000)
+
+# latent specification: r-square from the function
+lat_probit <- rblimp(
+  data = worksat,
+  clusterid = 'team',
+  ordinal = 'turnover male',
+  latent = 'team = b0c',
+  center = 'groupmean = lmx; grandmean = lmx.mean climate;',
+  model = '
+    b0c ~ intercept lmx.mean climate;
+    turnover ~ intercept@b0c lmx male;',
+  seed = 90291,
+  burn = 20000,
+  iter = 20000,
+  nimps = 20)
+
+# seven-category probit with a random slope (jobsat on the ordinal line)
+
+# old syntax: r-square printed by blimp
+old_ordinal <- rblimp(
+  data = worksat,
+  clusterid = 'team',
+  ordinal = 'jobsat male',
+  center = 'groupmean = lmx; grandmean = lmx.mean climate;',
+  model = 'jobsat ~ intercept lmx male lmx.mean climate | intercept lmx',
+  seed = 90291,
+  burn = 20000,
+  iter = 20000)
+
+# latent specification: r-square from the function
+lat_ordinal <- rblimp(
+  data = worksat,
+  clusterid = 'team',
+  ordinal = 'jobsat male',
+  latent = 'team = b0c b1c',
+  center = 'groupmean = lmx; grandmean = lmx.mean climate;',
+  model = '
+    b0c ~ intercept lmx.mean climate;
+    b1c ~ intercept;
+    b0c ~~ b1c;
+    jobsat ~ intercept@b0c lmx@b1c male;',
+  seed = 90291,
+  burn = 20000,
+  iter = 20000,
+  nimps = 20)
+
+pve_block(old_logit)
+rsq_rows(rsquare_mlm(lat_logit, 'turnover'))
+
+pve_block(old_probit)
+rsq_rows(rsquare_mlm(lat_probit, 'turnover'))
+
+pve_block(old_ordinal)
+rsq_rows(rsquare_mlm(lat_ordinal, 'jobsat'))

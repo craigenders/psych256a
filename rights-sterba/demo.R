@@ -38,6 +38,8 @@ model <- rblimp(
 # print output
 output(model)
 
+# ANALYZE IMPUTATIONS ----
+
 # rights and sterba variance decomposition for the level-1 outcome
 rsquare_mlm(model, 'empower')
 

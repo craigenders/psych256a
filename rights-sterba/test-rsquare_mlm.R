@@ -150,11 +150,34 @@ test_that("two random intercepts at one level are rejected", {
 
 # 5. Outcome type -------------------------------------------------------------
 
-test_that("discrete outcomes are rejected even with a residual variance label", {
-    for (type in c("ordinal", "nominal", "count")) {
-        sx <- c(ri_syntax, stats::setNames(list("y"), type))
-        expect_error(rsquare_mlm(mk(ri, list(base_data()), sx), "y"), "continuous outcome")
+test_that("ordinal outcomes use a probit residual variance of 1", {
+    est <- c("y ~ b0" = 1, "b0 ~ Intercept" = 0, "b0 residual variance" = 2)
+    r <- rsquare_mlm(mk(est, list(base_data()), c(ri_syntax, ordinal = "y")), "y")
+    expect_equal(first(r, "sigma2"), 1)
+    expect_equal(first(r, "total"), 3)
+    expect_equal(attr(r, "structure")$link, "probit")
+})
+
+test_that("binary logistic outcomes use a residual variance of pi^2/3", {
+    est <- c("b0 ~ Intercept" = 0, "b0 residual variance" = 2)
+    # nominal outcome, equation labeled with the variable or its category
+    for (eq in c("y", "y.1")) {
+        e <- c(stats::setNames(1, paste0(eq, " ~ b0")), est)
+        r <- rsquare_mlm(mk(e, list(base_data()), c(ri_syntax, nominal = "y")), "y")
+        expect_equal(first(r, "sigma2"), pi^2 / 3)
+        expect_equal(attr(r, "structure")$eq, eq)
     }
+    # logit() outcome
+    r <- rsquare_mlm(mk(c("logit(y) ~ b0" = 1, est), list(base_data()), ri_syntax), "y")
+    expect_equal(first(r, "sigma2"), pi^2 / 3)
+    expect_equal(first(r, "total"), 2 + pi^2 / 3)
+    expect_message(print(r), "pi\\^2/3")
+})
+
+test_that("multicategorical nominal and count outcomes are rejected", {
+    est <- c("y.1 ~ b0" = 1, "y.2 ~ b0" = 1, "b0 ~ Intercept" = 0, "b0 residual variance" = 2)
+    expect_error(rsquare_mlm(mk(est, list(base_data()), c(ri_syntax, nominal = "y")), "y"), "binary nominal")
+    expect_error(rsquare_mlm(mk(ri, list(base_data()), c(ri_syntax, count = "y")), "y"), "count")
 })
 
 test_that("transformed outcomes are rejected", {
