@@ -3368,15 +3368,7 @@ smallest N_Eff value across all parameters here is 4406, which is well
 above 100.</p>
 <p><strong>Level-2 Models for the Random Intercepts</strong></p>
 <p>The <code>Latent Variable</code> tables summarize the level-2
-equations. The <code>Intercept</code> row is the grand mean (<span class="math inline">\gamma_{00}</span>), which is the mean of the latent
-person means. The <code>Residual Var.</code> row is the variance of the
-level-2 residuals (<span class="math inline">\sigma^2_{u_0}</span>). The
-<code>by Coefficients</code> row of
-<code>Proportion Variance Explained</code> is a level-2 <span class="math inline">R^2</span> statistic. It is not the proportion of
-the total variation in each variable. Instead, it is the proportion of
-the level-2 (between-person) variation in the random intercepts that the
-level-2 predictors explain. It is 0 because there are no predictors at
-level 2.</p>
+equations.</p>
 <pre><code>OUTCOME MODEL ESTIMATES:
 
 Latent Variable:   b0c_posaff 
@@ -3417,10 +3409,18 @@ Proportion Variance Explained
   by Residual Variation               1.000      0.000      1.000      1.000        ---        ---        --- 
 
                                 ------------------------------------------------------------------------------</code></pre>
+<p>The <code>Intercept</code> row is the grand mean (<span class="math inline">\gamma_{00}</span>), which is the mean of the latent
+person means. The <code>Residual Var.</code> row is the variance of the
+level-2 residuals (<span class="math inline">\sigma^2_{u_0}</span>). The
+<code>by Coefficients</code> row of
+<code>Proportion Variance Explained</code> is a level-2 <span class="math inline">R^2</span> statistic. It is not the proportion of
+the total variation in each variable. Instead, it is the proportion of
+the level-2 (between-person) variation in the random intercepts that the
+level-2 predictors explain. It is 0 because there are no predictors at
+level 2.</p>
 <p><strong>Level-1 Models</strong></p>
 <p>The <code>Outcome Variable</code> tables summarize the level-1
-equations. The <code>Residual Var.</code> row is the variance of the
-level-1 residuals (<span class="math inline">\sigma^2_{\varepsilon}</span>).</p>
+equations.</p>
 <pre><code>OUTCOME MODEL ESTIMATES:
 
 Outcome Variable:  posaff     
@@ -3461,14 +3461,11 @@ Proportion Variance Explained
   by Residual Variation               1.000      0.000      1.000      1.000        ---        ---        --- 
 
                                 ------------------------------------------------------------------------------</code></pre>
+<p>The <code>Residual Var.</code> row is the variance of the level-1
+residuals (<span class="math inline">\sigma^2_{\varepsilon}</span>).</p>
 <p><strong>Intraclass Correlations</strong></p>
 <p>The <code>GENERATED PARAMETERS</code> section reports the intraclass
-correlations that the <code>PARAMETERS</code> command defined. Both
-variables have substantial variation at level 2 (ICC = .56 for positive
-affect and ICC = .39 for sleep). Two distinct associations are
-estimable. Each person’s latent sleep mean can predict their latent
-affect mean (level 2), and daily deviations from one’s own latent sleep
-mean can predict daily affect (level 1).</p>
+correlations that the <code>PARAMETERS</code> command defined.</p>
 <pre><code>GENERATED PARAMETERS:
 
   Summaries based on 10000 iterations using 4 chains.
@@ -3482,6 +3479,11 @@ Parameters                         Estimate     StdDev       2.5%      97.5%    
   icc_sleep                           0.394      0.034      0.331      0.464    132.276      0.000   6797.380 
 
                                 ------------------------------------------------------------------------------</code></pre>
+<p>Both variables have substantial variation at level 2 (ICC = .56 for
+positive affect and ICC = .39 for sleep). Two distinct associations are
+estimable. Each person’s latent sleep mean can predict their latent
+affect mean (level 2), and daily deviations from one’s own latent sleep
+mean can predict daily affect (level 1).</p>
 </div>
 </div>
 <div id="within-cluster-predictor" class="section level1">
@@ -3734,23 +3736,7 @@ Variables                              Mean     StdDev        25%        50%    
 <p><strong>Level-2 Model for the Random Intercepts</strong></p>
 <p>The <code>Latent Variable: b0c</code> table summarizes the level-2
 equation, where the outcome’s latent cluster means (the random
-intercepts) are the dependent variable. The <code>Intercept</code> row
-is the fixed intercept (<span class="math inline">\gamma_{00}</span>).
-The estimate of 5.42 is the positive affect grand mean (i.e., the mean
-of the latent person means) because the level-1 daily sleep scores are
-group mean centered at each person’s latent sleep mean.</p>
-<p>The <code>Residual Var.</code> row is the variance of the level-2
-residuals (<span class="math inline">\sigma^2_{u_0}</span>). The
-estimate of 1.91 is the average squared distance between the level-2
-latent affect means and the grand mean. The <code>Residual SD</code> row
-is its square root. The estimate of 1.38 is the average distance between
-the level-2 latent affect means and the grand mean.</p>
-<p>The <code>by Coefficients</code> row of
-<code>Proportion Variance Explained</code> is a level-2 <span class="math inline">R^2</span> statistic. It is not the proportion of
-the total variation in positive affect. Instead, it is the proportion of
-the level-2 (between-person) variation in the random intercepts that the
-level-2 predictors explain. It is 0 because there are no predictors at
-level 2.</p>
+intercepts) are the dependent variable.</p>
 <pre><code>OUTCOME MODEL ESTIMATES:
 
 Latent Variable:   b0c        
@@ -3771,28 +3757,25 @@ Proportion Variance Explained
   by Residual Variation               1.000      0.000      1.000      1.000        ---        ---        --- 
 
                                 ------------------------------------------------------------------------------</code></pre>
+<p>The <code>Intercept</code> row is the fixed intercept (<span class="math inline">\gamma_{00}</span>). The estimate of 5.42 is the
+positive affect grand mean (i.e., the mean of the latent person means)
+because the level-1 daily sleep scores are group mean centered at each
+person’s latent sleep mean.</p>
+<p>The <code>Residual Var.</code> row is the variance of the level-2
+residuals (<span class="math inline">\sigma^2_{u_0}</span>). The
+estimate of 1.91 is the average squared distance between the level-2
+latent affect means and the grand mean. The <code>Residual SD</code> row
+is its square root. The estimate of 1.38 is the average distance between
+the level-2 latent affect means and the grand mean.</p>
+<p>The <code>by Coefficients</code> row of
+<code>Proportion Variance Explained</code> is a level-2 <span class="math inline">R^2</span> statistic. It is not the proportion of
+the total variation in positive affect. Instead, it is the proportion of
+the level-2 (between-person) variation in the random intercepts that the
+level-2 predictors explain. It is 0 because there are no predictors at
+level 2.</p>
 <p><strong>Level-1 Model for Positive Affect</strong></p>
 <p>The <code>Outcome Variable: posaff</code> table summarizes the
-level-1 equation. The <code>b0c</code> row shows a coefficient fixed at
-1, which reflects that each person’s random intercept enters that
-person’s daily scores directly.</p>
-<p>The <code>sleep</code> row is the within-person slope (<span class="math inline">\beta_{1}</span>). It is a level-1 (within-person)
-slope describing day-to-day differences for the same person. The
-estimate of 0.05 is the expected affect difference between two daily
-sleep scores from the same person that differ by one point.</p>
-<p>The <code>Residual Var.</code> row is the variance of the level-1
-residuals (<span class="math inline">\sigma^2_{\varepsilon}</span>). The
-estimate of 1.53 is the average squared distance between the level-1
-affect observations and their predicted values. The
-<code>Residual SD</code> row is its square root. The estimate of 1.24 is
-the average distance between the level-1 affect observations and their
-predicted values.</p>
-<p>The <code>by Coefficients</code> row of
-<code>Proportion Variance Explained</code> is a level-1 <span class="math inline">R^2</span> statistic. It is not the proportion of
-the total variation in positive affect. Instead, it is the proportion of
-the level-1 (within-person) variation that the level-1 predictors
-explain. The estimate of .01 is the proportion of within-cluster
-variance explained by the within-cluster predictor.</p>
+level-1 equation.</p>
 <pre><code>OUTCOME MODEL ESTIMATES:
 
 Outcome Variable:  posaff     
@@ -3820,6 +3803,26 @@ Proportion Variance Explained
   by Residual Variation               0.995      0.003      0.987      0.999        ---        ---   4870.253 
 
                                 ------------------------------------------------------------------------------</code></pre>
+<p>The <code>b0c</code> row shows a coefficient fixed at 1, which
+reflects that each person’s random intercept enters that person’s daily
+scores directly.</p>
+<p>The <code>sleep</code> row is the within-person slope (<span class="math inline">\beta_{1}</span>). It is a level-1 (within-person)
+slope describing day-to-day differences for the same person. The
+estimate of 0.05 is the expected affect difference between two daily
+sleep scores from the same person that differ by one point.</p>
+<p>The <code>Residual Var.</code> row is the variance of the level-1
+residuals (<span class="math inline">\sigma^2_{\varepsilon}</span>). The
+estimate of 1.53 is the average squared distance between the level-1
+affect observations and their predicted values. The
+<code>Residual SD</code> row is its square root. The estimate of 1.24 is
+the average distance between the level-1 affect observations and their
+predicted values.</p>
+<p>The <code>by Coefficients</code> row of
+<code>Proportion Variance Explained</code> is a level-1 <span class="math inline">R^2</span> statistic. It is not the proportion of
+the total variation in positive affect. Instead, it is the proportion of
+the level-1 (within-person) variation that the level-1 predictors
+explain. The estimate of .01 is the proportion of within-cluster
+variance explained by the within-cluster predictor.</p>
 </div>
 </div>
 <div id="between-cluster-predictor" class="section level1">
@@ -4060,30 +4063,7 @@ Variables                              Mean     StdDev        25%        50%    
 <p><strong>Level-2 Model for the Random Intercepts</strong></p>
 <p>The <code>Latent Variable: b0c</code> table summarizes the level-2
 equation, where the outcome’s latent cluster means (the random
-intercepts) are the dependent variable. The <code>Intercept</code> row
-is the fixed intercept (<span class="math inline">\gamma_{00}</span>).
-The estimate of 5.41 is the positive affect grand mean (i.e., the mean
-of the latent person means) because the level-2 latent sleep means are
-centered at the grand mean.</p>
-<p>The <code>sleep.mean[person]</code> row is the between-person slope
-(<span class="math inline">\gamma_{01}</span>). It is a level-2
-(person-level) slope describing between-person differences. The estimate
-of 0.54 is the expected difference in latent affect means between two
-individuals whose latent sleep means differ by one point.</p>
-<p>The <code>Residual Var.</code> row is the variance of the level-2
-residuals (<span class="math inline">\sigma^2_{u_0}</span>). The
-estimate of 1.37 is the average squared distance between the level-2
-latent affect means and their predicted values. The
-<code>Residual SD</code> row is its square root. The estimate of 1.17 is
-the average distance between the level-2 latent affect means and their
-predicted values.</p>
-<p>The <code>by Coefficients</code> row of
-<code>Proportion Variance Explained</code> is a level-2 <span class="math inline">R^2</span> statistic. It is not the proportion of
-the total variation in positive affect. Instead, it is the proportion of
-the level-2 (between-person) variation in the random intercepts that the
-level-2 predictors explain. The estimate of .28 is the proportion of the
-random intercept (between-person) variation explained by the latent
-sleep means.</p>
+intercepts) are the dependent variable.</p>
 <pre><code>OUTCOME MODEL ESTIMATES:
 
 Latent Variable:   b0c        
@@ -4111,18 +4091,32 @@ Proportion Variance Explained
   by Residual Variation               0.715      0.068      0.583      0.846        ---        ---   4777.549 
 
                                 ------------------------------------------------------------------------------</code></pre>
+<p>The <code>Intercept</code> row is the fixed intercept (<span class="math inline">\gamma_{00}</span>). The estimate of 5.41 is the
+positive affect grand mean (i.e., the mean of the latent person means)
+because the level-2 latent sleep means are centered at the grand
+mean.</p>
+<p>The <code>sleep.mean[person]</code> row is the between-person slope
+(<span class="math inline">\gamma_{01}</span>). It is a level-2
+(person-level) slope describing between-person differences. The estimate
+of 0.54 is the expected difference in latent affect means between two
+individuals whose latent sleep means differ by one point.</p>
+<p>The <code>Residual Var.</code> row is the variance of the level-2
+residuals (<span class="math inline">\sigma^2_{u_0}</span>). The
+estimate of 1.37 is the average squared distance between the level-2
+latent affect means and their predicted values. The
+<code>Residual SD</code> row is its square root. The estimate of 1.17 is
+the average distance between the level-2 latent affect means and their
+predicted values.</p>
+<p>The <code>by Coefficients</code> row of
+<code>Proportion Variance Explained</code> is a level-2 <span class="math inline">R^2</span> statistic. It is not the proportion of
+the total variation in positive affect. Instead, it is the proportion of
+the level-2 (between-person) variation in the random intercepts that the
+level-2 predictors explain. The estimate of .28 is the proportion of the
+random intercept (between-person) variation explained by the latent
+sleep means.</p>
 <p><strong>Level-1 Model for Positive Affect</strong></p>
 <p>The <code>Outcome Variable: posaff</code> table summarizes the
-level-1 equation. The <code>b0c</code> row shows a coefficient fixed at
-1, which reflects that each person’s random intercept enters that
-person’s daily scores directly.</p>
-<p>The <code>Residual Var.</code> row is the variance of the level-1
-residuals (<span class="math inline">\sigma^2_{\varepsilon}</span>). The
-estimate of 1.54 is the average squared distance between the level-1
-affect observations and their latent person means. The
-<code>Residual SD</code> row is its square root. The estimate of 1.24 is
-the average distance between the level-1 affect observations and their
-latent person means.</p>
+level-1 equation.</p>
 <pre><code>OUTCOME MODEL ESTIMATES:
 
 Outcome Variable:  posaff     
@@ -4143,6 +4137,16 @@ Proportion Variance Explained
   by Residual Variation               1.000      0.000      1.000      1.000        ---        ---        --- 
 
                                 ------------------------------------------------------------------------------</code></pre>
+<p>The <code>b0c</code> row shows a coefficient fixed at 1, which
+reflects that each person’s random intercept enters that person’s daily
+scores directly.</p>
+<p>The <code>Residual Var.</code> row is the variance of the level-1
+residuals (<span class="math inline">\sigma^2_{\varepsilon}</span>). The
+estimate of 1.54 is the average squared distance between the level-1
+affect observations and their latent person means. The
+<code>Residual SD</code> row is its square root. The estimate of 1.24 is
+the average distance between the level-1 affect observations and their
+latent person means.</p>
 </div>
 </div>
 <div id="within--and-between-cluster-predictors" class="section level1">
@@ -4407,31 +4411,7 @@ Variables                              Mean     StdDev        25%        50%    
 <p><strong>Level-2 Model for the Random Intercepts</strong></p>
 <p>The <code>Latent Variable: b0c</code> table summarizes the level-2
 equation, where the outcome’s latent cluster means (the random
-intercepts) are the dependent variable. The <code>Intercept</code> row
-is the fixed intercept (<span class="math inline">\gamma_{00}</span>).
-The estimate of 5.42 is the positive affect grand mean (i.e., the mean
-of the latent person means) because the level-1 daily sleep scores are
-group mean centered at each person’s latent sleep mean and the level-2
-latent sleep means are centered at the grand mean.</p>
-<p>The <code>sleep.mean[person]</code> row is the between-person slope
-(<span class="math inline">\gamma_{01}</span>). It is a level-2
-(person-level) slope describing between-person differences. The estimate
-of 0.54 is the expected difference in latent affect means between two
-individuals whose latent sleep means differ by one point.</p>
-<p>The <code>Residual Var.</code> row is the variance of the level-2
-residuals (<span class="math inline">\sigma^2_{u_0}</span>). The
-estimate of 1.38 is the average squared distance between the level-2
-latent affect means and their predicted values. The
-<code>Residual SD</code> row is its square root. The estimate of 1.18 is
-the average distance between the level-2 latent affect means and their
-predicted values.</p>
-<p>The <code>by Coefficients</code> row of
-<code>Proportion Variance Explained</code> is a level-2 <span class="math inline">R^2</span> statistic. It is not the proportion of
-the total variation in positive affect. Instead, it is the proportion of
-the level-2 (between-person) variation in the random intercepts that the
-level-2 predictors explain. The estimate of .28 is the proportion of the
-random intercept (between-person) variation explained by the latent
-sleep means.</p>
+intercepts) are the dependent variable.</p>
 <pre><code>OUTCOME MODEL ESTIMATES:
 
 Latent Variable:   b0c        
@@ -4459,28 +4439,33 @@ Proportion Variance Explained
   by Residual Variation               0.720      0.066      0.593      0.847        ---        ---   5471.030 
 
                                 ------------------------------------------------------------------------------</code></pre>
-<p><strong>Level-1 Model for Positive Affect</strong></p>
-<p>The <code>Outcome Variable: posaff</code> table summarizes the
-level-1 equation. The <code>b0c</code> row shows a coefficient fixed at
-1, which reflects that each person’s random intercept enters that
-person’s daily scores directly.</p>
-<p>The <code>sleep</code> row is the within-person slope (<span class="math inline">\beta_{1}</span>). It is a level-1 (within-person)
-slope describing day-to-day differences for the same person. The
-estimate of 0.05 is the expected affect difference between two daily
-sleep scores from the same person that differ by one point.</p>
-<p>The <code>Residual Var.</code> row is the variance of the level-1
-residuals (<span class="math inline">\sigma^2_{\varepsilon}</span>). The
-estimate of 1.53 is the average squared distance between the level-1
-affect observations and their predicted values. The
-<code>Residual SD</code> row is its square root. The estimate of 1.24 is
-the average distance between the level-1 affect observations and their
+<p>The <code>Intercept</code> row is the fixed intercept (<span class="math inline">\gamma_{00}</span>). The estimate of 5.42 is the
+positive affect grand mean (i.e., the mean of the latent person means)
+because the level-1 daily sleep scores are group mean centered at each
+person’s latent sleep mean and the level-2 latent sleep means are
+centered at the grand mean.</p>
+<p>The <code>sleep.mean[person]</code> row is the between-person slope
+(<span class="math inline">\gamma_{01}</span>). It is a level-2
+(person-level) slope describing between-person differences. The estimate
+of 0.54 is the expected difference in latent affect means between two
+individuals whose latent sleep means differ by one point.</p>
+<p>The <code>Residual Var.</code> row is the variance of the level-2
+residuals (<span class="math inline">\sigma^2_{u_0}</span>). The
+estimate of 1.38 is the average squared distance between the level-2
+latent affect means and their predicted values. The
+<code>Residual SD</code> row is its square root. The estimate of 1.18 is
+the average distance between the level-2 latent affect means and their
 predicted values.</p>
 <p>The <code>by Coefficients</code> row of
-<code>Proportion Variance Explained</code> is a level-1 <span class="math inline">R^2</span> statistic. It is not the proportion of
+<code>Proportion Variance Explained</code> is a level-2 <span class="math inline">R^2</span> statistic. It is not the proportion of
 the total variation in positive affect. Instead, it is the proportion of
-the level-1 (within-person) variation that the level-1 predictors
-explain. The estimate of .01 is the proportion of within-cluster
-variance explained by the within-cluster predictor.</p>
+the level-2 (between-person) variation in the random intercepts that the
+level-2 predictors explain. The estimate of .28 is the proportion of the
+random intercept (between-person) variation explained by the latent
+sleep means.</p>
+<p><strong>Level-1 Model for Positive Affect</strong></p>
+<p>The <code>Outcome Variable: posaff</code> table summarizes the
+level-1 equation.</p>
 <pre><code>OUTCOME MODEL ESTIMATES:
 
 Outcome Variable:  posaff     
@@ -4508,6 +4493,26 @@ Proportion Variance Explained
   by Residual Variation               0.995      0.003      0.988      0.999        ---        ---   5752.645 
 
                                 ------------------------------------------------------------------------------</code></pre>
+<p>The <code>b0c</code> row shows a coefficient fixed at 1, which
+reflects that each person’s random intercept enters that person’s daily
+scores directly.</p>
+<p>The <code>sleep</code> row is the within-person slope (<span class="math inline">\beta_{1}</span>). It is a level-1 (within-person)
+slope describing day-to-day differences for the same person. The
+estimate of 0.05 is the expected affect difference between two daily
+sleep scores from the same person that differ by one point.</p>
+<p>The <code>Residual Var.</code> row is the variance of the level-1
+residuals (<span class="math inline">\sigma^2_{\varepsilon}</span>). The
+estimate of 1.53 is the average squared distance between the level-1
+affect observations and their predicted values. The
+<code>Residual SD</code> row is its square root. The estimate of 1.24 is
+the average distance between the level-1 affect observations and their
+predicted values.</p>
+<p>The <code>by Coefficients</code> row of
+<code>Proportion Variance Explained</code> is a level-1 <span class="math inline">R^2</span> statistic. It is not the proportion of
+the total variation in positive affect. Instead, it is the proportion of
+the level-1 (within-person) variation that the level-1 predictors
+explain. The estimate of .01 is the proportion of within-cluster
+variance explained by the within-cluster predictor.</p>
 </div>
 </div>
 <div id="model-comparison" class="section level1">

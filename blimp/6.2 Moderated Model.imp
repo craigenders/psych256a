@@ -10,7 +10,7 @@ CENTER:
   grandmean = lmx.mean climate;                           # center at grand means
 MODEL:
   level2:                                                 # model block label
-  b0c ~ intercept lmx.mean climate lmx.mean*climate;      # level-2 model: random intercept
+  b0c ~ intercept lmx.mean climate;                       # level-2 model: random intercept
   b1c ~ intercept climate;                                # level-2 model: random slope
   b0c ~~ b1c;                                             # random effect correlation
   level1:                                                 # model block label

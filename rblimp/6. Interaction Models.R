@@ -43,9 +43,9 @@ rsquare_mlm(model1, 'empower')
 distribution_plots(model1)
 diagnostic_plots(model1)
 
-# CROSS-LEVEL AND BETWEEN-LEVEL INTERACTIONS ----
+# CROSS-LEVEL INTERACTION ----
 
-# climate moderates the within-team and between-team effects of lmx
+# climate moderates the within-team effect of lmx
 model2 <- rblimp(
   data = worksat,
   clusterid = 'team',
@@ -56,7 +56,7 @@ model2 <- rblimp(
     grandmean = lmx.mean climate;                         # center at grand means',
   model = '
     level2:                                               # model block label
-    b0c ~ intercept lmx.mean climate lmx.mean*climate;    # level-2 model: random intercept
+    b0c ~ intercept lmx.mean climate;                     # level-2 model: random intercept
     b1c ~ intercept climate;                              # level-2 model: random slope
     b0c ~~ b1c;                                           # random effect correlation
     level1:                                               # model block label

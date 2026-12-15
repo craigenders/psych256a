@@ -3392,19 +3392,7 @@ smallest N_Eff value across all parameters here is 7963, which is well
 above 100.</p>
 <p><strong>Level-2 Model for the Random Intercepts</strong></p>
 <p>The <code>Latent Variable: b0c</code> table summarizes the level-2
-equation. The <code>Intercept</code> row is the fixed intercept (<span class="math inline">\gamma_{00}</span>). The estimate of 5.42 is the
-positive affect grand mean (the mean of the level-2 or person-level
-latent means).</p>
-<p>The level-2 residual is the difference between a person’s latent
-affect mean and the grand mean (<span class="math inline">u_{0c} =
-\beta_{0c} - \gamma_{00}</span>). Between-cluster variation captures the
-magnitude of deviations between each person’s latent mean mood and the
-grand mean. The <code>Residual Var.</code> row is the variance of the
-level-2 residuals (<span class="math inline">\sigma^2_{u_0}</span>). The
-estimate of 1.92 is the average squared distance between the level-2
-latent affect means and the grand mean. The <code>Residual SD</code> row
-is its square root. The estimate of 1.38 is the average distance between
-the level-2 latent affect means and the grand mean.</p>
+equation.</p>
 <pre><code>OUTCOME MODEL ESTIMATES:
 
 Latent Variable:   b0c        
@@ -3425,21 +3413,22 @@ Proportion Variance Explained
   by Residual Variation               1.000      0.000      1.000      1.000        ---        ---        --- 
 
                                 ------------------------------------------------------------------------------</code></pre>
+<p>The <code>Intercept</code> row is the fixed intercept (<span class="math inline">\gamma_{00}</span>). The estimate of 5.42 is the
+positive affect grand mean (the mean of the level-2 or person-level
+latent means).</p>
+<p>The level-2 residual is the difference between a person’s latent
+affect mean and the grand mean (<span class="math inline">u_{0c} =
+\beta_{0c} - \gamma_{00}</span>). Between-cluster variation captures the
+magnitude of deviations between each person’s latent mean mood and the
+grand mean. The <code>Residual Var.</code> row is the variance of the
+level-2 residuals (<span class="math inline">\sigma^2_{u_0}</span>). The
+estimate of 1.92 is the average squared distance between the level-2
+latent affect means and the grand mean. The <code>Residual SD</code> row
+is its square root. The estimate of 1.38 is the average distance between
+the level-2 latent affect means and the grand mean.</p>
 <p><strong>Level-1 Model for Positive Affect</strong></p>
 <p>The <code>Outcome Variable: posaff</code> table summarizes the
-level-1 equation. The <code>b0c</code> row shows a coefficient fixed at
-1, which reflects that each person’s random intercept enters that
-person’s daily scores directly.</p>
-<p>The level-1 residual is the difference between a daily affect score
-and the person’s latent mean (<span class="math inline">\varepsilon_{tc}
-= \mathit{posaff}_{tc} - \beta_{0c}</span>). Within-cluster variation
-captures the magnitude of daily positive mood fluctuations around each
-person’s latent mean. The <code>Residual Var.</code> row is the variance
-of the level-1 residuals (<span class="math inline">\sigma^2_{\varepsilon}</span>). The estimate of 1.54
-is the average squared distance between the level-1 affect observations
-and their latent person means. The <code>Residual SD</code> row is its
-square root. The estimate of 1.24 is the average distance between the
-level-1 affect observations and their latent person means.</p>
+level-1 equation.</p>
 <pre><code>OUTCOME MODEL ESTIMATES:
 
 Outcome Variable:  posaff     
@@ -3460,21 +3449,22 @@ Proportion Variance Explained
   by Residual Variation               1.000      0.000      1.000      1.000        ---        ---        --- 
 
                                 ------------------------------------------------------------------------------</code></pre>
+<p>The <code>b0c</code> row shows a coefficient fixed at 1, which
+reflects that each person’s random intercept enters that person’s daily
+scores directly.</p>
+<p>The level-1 residual is the difference between a daily affect score
+and the person’s latent mean (<span class="math inline">\varepsilon_{tc}
+= \mathit{posaff}_{tc} - \beta_{0c}</span>). Within-cluster variation
+captures the magnitude of daily positive mood fluctuations around each
+person’s latent mean. The <code>Residual Var.</code> row is the variance
+of the level-1 residuals (<span class="math inline">\sigma^2_{\varepsilon}</span>). The estimate of 1.54
+is the average squared distance between the level-1 affect observations
+and their latent person means. The <code>Residual SD</code> row is its
+square root. The estimate of 1.24 is the average distance between the
+level-1 affect observations and their latent person means.</p>
 <p><strong>Intraclass Correlation</strong></p>
 <p>The <code>GENERATED PARAMETERS</code> section reports the intraclass
-correlation that the <code>PARAMETERS</code> command defined. The
-model-predicted variance of the outcome is the sum of its level-2 and
-level-1 variation (<span class="math inline">\sigma^2_{u_0} +
-\sigma^2_{\varepsilon}</span>). The intraclass correlation is the
-proportion of the total variation due to level-2 latent cluster mean
-differences (like an <span class="math inline">R^2</span>). It is also
-the expected correlation between two observations belonging to the same
-level-2 cluster.</p>
-<p>The estimate is .56, with a 95% credible interval from .49 to .62.
-Level-2 (person-specific) latent mean differences account for 56% of the
-total variability in the positive affect scores. Alternatively, the
-expected correlation between two daily mood observations from the same
-person is .56.</p>
+correlation that the <code>PARAMETERS</code> command defined.</p>
 <pre><code>GENERATED PARAMETERS:
 
   Summaries based on 10000 iterations using 4 chains.
@@ -3487,6 +3477,18 @@ Parameters                         Estimate     StdDev       2.5%      97.5%    
   icc                                 0.555      0.033      0.492      0.621    283.560      0.000   8149.048 
 
                                 ------------------------------------------------------------------------------</code></pre>
+<p>The model-predicted variance of the outcome is the sum of its level-2
+and level-1 variation (<span class="math inline">\sigma^2_{u_0} +
+\sigma^2_{\varepsilon}</span>). The intraclass correlation is the
+proportion of the total variation due to level-2 latent cluster mean
+differences (like an <span class="math inline">R^2</span>). It is also
+the expected correlation between two observations belonging to the same
+level-2 cluster.</p>
+<p>The estimate is .56, with a 95% credible interval from .49 to .62.
+Level-2 (person-specific) latent mean differences account for 56% of the
+total variability in the positive affect scores. Alternatively, the
+expected correlation between two daily mood observations from the same
+person is .56.</p>
 </div>
 <div id="plots" class="section level1">
 <h1>Plots</h1>

@@ -1,7 +1,9 @@
 # LOAD PACKAGES ----
 
-# packages
+# packages and r-square function
 library(rblimp)
+library(ggplot2)
+source('https://raw.githubusercontent.com/craigenders/psych256a/main/rights-sterba/rsquare_mlm.R')
 
 # READ DATA ----
 
@@ -56,8 +58,9 @@ model2 <- rblimp(
   iter = 10000,
   nimps = 20)
 
-# print output
+# print output, r-square decomposition
 output(model2)
+rsquare_mlm(model2, 'severity')
 
 # PLOTS FOR MODEL 2 ----
 
@@ -93,6 +96,14 @@ output(model3)
 distribution_plots(model3)
 diagnostic_plots(model3)
 
+# plot the means by drug condition and week from the imputed data sets
+imps3 <- do.call(rbind, model3@imputations)
+means3 <- aggregate(severity ~ week + drug, data = imps3, FUN = mean)
+ggplot(means3, aes(x = week, y = severity, color = factor(drug))) +
+  geom_line() +
+  geom_point() +
+  labs(x = 'Week', y = 'Severity', color = 'Drug')
+
 # LINEAR GROWTH MODEL WITH A TIME-INVARIANT PREDICTOR ----
 
 # drug condition predicts the random intercepts and slopes
@@ -115,8 +126,9 @@ model4 <- rblimp(
   iter = 10000,
   nimps = 20)
 
-# print output
+# print output, r-square decomposition
 output(model4)
+rsquare_mlm(model4, 'severity')
 
 # PLOTS FOR MODEL 4 ----
 

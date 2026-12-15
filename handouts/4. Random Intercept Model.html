@@ -3379,15 +3379,7 @@ smallest N_Eff value across all parameters here is 4686, which is well
 above 100.</p>
 <p><strong>Level-2 Models for the Random Intercepts</strong></p>
 <p>The <code>Latent Variable</code> tables summarize the level-2
-equations. The <code>Intercept</code> row is the grand mean (<span class="math inline">\gamma_{00}</span>), which is the mean of the latent
-person means. The <code>Residual Var.</code> row is the variance of the
-level-2 residuals (<span class="math inline">\sigma^2_{u_0}</span>). The
-<code>by Coefficients</code> row of
-<code>Proportion Variance Explained</code> is a level-2 <span class="math inline">R^2</span> statistic. It is not the proportion of
-the total variation in each variable. Instead, it is the proportion of
-the level-2 (between-person) variation in the random intercepts that the
-level-2 predictors explain. It is 0 because there are no predictors at
-level 2.</p>
+equations.</p>
 <pre><code>OUTCOME MODEL ESTIMATES:
 
 Latent Variable:   b0c_posaff 
@@ -3448,10 +3440,18 @@ Proportion Variance Explained
   by Residual Variation               1.000      0.000      1.000      1.000        ---        ---        --- 
 
                                 ------------------------------------------------------------------------------</code></pre>
+<p>The <code>Intercept</code> row is the grand mean (<span class="math inline">\gamma_{00}</span>), which is the mean of the latent
+person means. The <code>Residual Var.</code> row is the variance of the
+level-2 residuals (<span class="math inline">\sigma^2_{u_0}</span>). The
+<code>by Coefficients</code> row of
+<code>Proportion Variance Explained</code> is a level-2 <span class="math inline">R^2</span> statistic. It is not the proportion of
+the total variation in each variable. Instead, it is the proportion of
+the level-2 (between-person) variation in the random intercepts that the
+level-2 predictors explain. It is 0 because there are no predictors at
+level 2.</p>
 <p><strong>Level-1 Models</strong></p>
 <p>The <code>Outcome Variable</code> tables summarize the level-1
-equations. The <code>Residual Var.</code> row is the variance of the
-level-1 residuals (<span class="math inline">\sigma^2_{\varepsilon}</span>).</p>
+equations.</p>
 <pre><code>OUTCOME MODEL ESTIMATES:
 
 Outcome Variable:  posaff     
@@ -3512,16 +3512,11 @@ Proportion Variance Explained
   by Residual Variation               1.000      0.000      1.000      1.000        ---        ---        --- 
 
                                 ------------------------------------------------------------------------------</code></pre>
+<p>The <code>Residual Var.</code> row is the variance of the level-1
+residuals (<span class="math inline">\sigma^2_{\varepsilon}</span>).</p>
 <p><strong>Intraclass Correlations</strong></p>
 <p>The <code>GENERATED PARAMETERS</code> section reports the intraclass
-correlations that the <code>PARAMETERS</code> command defined. The
-outcome has substantial between-person variation in the person-specific
-latent means (ICC = .56). This feature indicates the need for a
-multilevel model because the independence assumption is violated. Both
-level-1 predictors also have a substantial amount of between-person
-variation in their latent means (ICC = .40 for sleep and ICC = .56 for
-pain). High predictor ICCs motivate disaggregation, as there could be
-distinct within-person and between-person effects.</p>
+correlations that the <code>PARAMETERS</code> command defined.</p>
 <pre><code>GENERATED PARAMETERS:
 
   Summaries based on 10000 iterations using 4 chains.
@@ -3536,6 +3531,13 @@ Parameters                         Estimate     StdDev       2.5%      97.5%    
   icc_pain                            0.559      0.034      0.494      0.628    267.247      0.000   7510.841 
 
                                 ------------------------------------------------------------------------------</code></pre>
+<p>The outcome has substantial between-person variation in the
+person-specific latent means (ICC = .56). This feature indicates the
+need for a multilevel model because the independence assumption is
+violated. Both level-1 predictors also have a substantial amount of
+between-person variation in their latent means (ICC = .40 for sleep and
+ICC = .56 for pain). High predictor ICCs motivate disaggregation, as
+there could be distinct within-person and between-person effects.</p>
 </div>
 </div>
 <div id="within-cluster-predictors" class="section level1">
@@ -3793,23 +3795,7 @@ Variables                              Mean     StdDev        25%        50%    
 <p><strong>Level-2 Model for the Random Intercepts</strong></p>
 <p>The <code>Latent Variable: b0c</code> table summarizes the level-2
 equation, where the outcome’s latent cluster means (the random
-intercepts) are the dependent variable. The <code>Intercept</code> row
-is the fixed intercept (<span class="math inline">\gamma_{00}</span>).
-The estimate of 5.42 is the positive affect grand mean (i.e., the mean
-of the latent person means) because the level-1 daily sleep and pain
-scores are group mean centered at each person’s latent means.</p>
-<p>The <code>Residual Var.</code> row is the variance of the level-2
-residuals (<span class="math inline">\sigma^2_{u_0}</span>). The
-estimate of 1.91 is the average squared distance between the level-2
-latent affect means and the grand mean. The <code>Residual SD</code> row
-is its square root. The estimate of 1.38 is the average distance between
-the level-2 latent affect means and the grand mean.</p>
-<p>The <code>by Coefficients</code> row of
-<code>Proportion Variance Explained</code> is a level-2 <span class="math inline">R^2</span> statistic. It is not the proportion of
-the total variation in positive affect. Instead, it is the proportion of
-the level-2 (between-person) variation in the random intercepts that the
-level-2 predictors explain. It is 0 because there are no predictors at
-level 2.</p>
+intercepts) are the dependent variable.</p>
 <pre><code>OUTCOME MODEL ESTIMATES:
 
 Latent Variable:   b0c        
@@ -3830,35 +3816,25 @@ Proportion Variance Explained
   by Residual Variation               1.000      0.000      1.000      1.000        ---        ---        --- 
 
                                 ------------------------------------------------------------------------------</code></pre>
+<p>The <code>Intercept</code> row is the fixed intercept (<span class="math inline">\gamma_{00}</span>). The estimate of 5.42 is the
+positive affect grand mean (i.e., the mean of the latent person means)
+because the level-1 daily sleep and pain scores are group mean centered
+at each person’s latent means.</p>
+<p>The <code>Residual Var.</code> row is the variance of the level-2
+residuals (<span class="math inline">\sigma^2_{u_0}</span>). The
+estimate of 1.91 is the average squared distance between the level-2
+latent affect means and the grand mean. The <code>Residual SD</code> row
+is its square root. The estimate of 1.38 is the average distance between
+the level-2 latent affect means and the grand mean.</p>
+<p>The <code>by Coefficients</code> row of
+<code>Proportion Variance Explained</code> is a level-2 <span class="math inline">R^2</span> statistic. It is not the proportion of
+the total variation in positive affect. Instead, it is the proportion of
+the level-2 (between-person) variation in the random intercepts that the
+level-2 predictors explain. It is 0 because there are no predictors at
+level 2.</p>
 <p><strong>Level-1 Model for Positive Affect</strong></p>
 <p>The <code>Outcome Variable: posaff</code> table summarizes the
-level-1 equation. The <code>b0c</code> row shows a coefficient fixed at
-1, which reflects that each person’s random intercept enters that
-person’s daily scores directly.</p>
-<p>The <code>sleep</code> row is the within-person sleep slope (<span class="math inline">\beta_{1}</span>). It is a level-1 (within-person)
-slope describing day-to-day differences for the same person. The
-estimate of 0.04 is the expected affect difference between two daily
-sleep scores from the same person that differ by one point, controlling
-for within-person pain (95% interval = [0.01, 0.07], <em>p</em> =
-.008).</p>
-<p>The <code>pain</code> row is the within-person pain slope (<span class="math inline">\beta_{2}</span>). It is also a level-1
-(within-person) slope. The estimate of –0.08 is the expected affect
-difference between two daily pain scores from the same person that
-differ by one point, controlling for within-person sleep (95% interval =
-[–0.11, –0.04], <em>p</em> &lt; .001).</p>
-<p>The <code>Residual Var.</code> row is the variance of the level-1
-residuals (<span class="math inline">\sigma^2_{\varepsilon}</span>). The
-estimate of 1.52 is the average squared distance between the level-1
-affect observations and their predicted values. The
-<code>Residual SD</code> row is its square root. The estimate of 1.23 is
-the average distance between the level-1 affect observations and their
-predicted values.</p>
-<p>The <code>by Coefficients</code> row of
-<code>Proportion Variance Explained</code> is a level-1 <span class="math inline">R^2</span> statistic. It is not the proportion of
-the total variation in positive affect. Instead, it is the proportion of
-the level-1 (within-person) variation that the level-1 predictors
-explain. The estimate of .01 is the proportion of within-cluster
-variance explained by the within-cluster predictors.</p>
+level-1 equation.</p>
 <pre><code>OUTCOME MODEL ESTIMATES:
 
 Outcome Variable:  posaff     
@@ -3888,6 +3864,33 @@ Proportion Variance Explained
   by Residual Variation               0.986      0.005      0.975      0.994        ---        ---   5269.534 
 
                                 ------------------------------------------------------------------------------</code></pre>
+<p>The <code>b0c</code> row shows a coefficient fixed at 1, which
+reflects that each person’s random intercept enters that person’s daily
+scores directly.</p>
+<p>The <code>sleep</code> row is the within-person sleep slope (<span class="math inline">\beta_{1}</span>). It is a level-1 (within-person)
+slope describing day-to-day differences for the same person. The
+estimate of 0.04 is the expected affect difference between two daily
+sleep scores from the same person that differ by one point, controlling
+for within-person pain (95% interval = [0.01, 0.07], <em>p</em> =
+.008).</p>
+<p>The <code>pain</code> row is the within-person pain slope (<span class="math inline">\beta_{2}</span>). It is also a level-1
+(within-person) slope. The estimate of –0.08 is the expected affect
+difference between two daily pain scores from the same person that
+differ by one point, controlling for within-person sleep (95% interval =
+[–0.11, –0.04], <em>p</em> &lt; .001).</p>
+<p>The <code>Residual Var.</code> row is the variance of the level-1
+residuals (<span class="math inline">\sigma^2_{\varepsilon}</span>). The
+estimate of 1.52 is the average squared distance between the level-1
+affect observations and their predicted values. The
+<code>Residual SD</code> row is its square root. The estimate of 1.23 is
+the average distance between the level-1 affect observations and their
+predicted values.</p>
+<p>The <code>by Coefficients</code> row of
+<code>Proportion Variance Explained</code> is a level-1 <span class="math inline">R^2</span> statistic. It is not the proportion of
+the total variation in positive affect. Instead, it is the proportion of
+the level-1 (within-person) variation that the level-1 predictors
+explain. The estimate of .01 is the proportion of within-cluster
+variance explained by the within-cluster predictors.</p>
 </div>
 </div>
 <div id="within--and-between-cluster-predictors" class="section level1">
@@ -4140,16 +4143,49 @@ Variables                              Mean     StdDev        25%        50%    
 <p><strong>Level-2 Model for the Random Intercepts</strong></p>
 <p>The <code>Latent Variable: b0c</code> table summarizes the level-2
 equation, where the outcome’s latent cluster means (the random
-intercepts) are the dependent variable. The <code>Intercept</code> row
-is the fixed intercept (<span class="math inline">\gamma_{00}</span>).
-The estimate of 5.34 is the latent positive affect mean for the
-<code>female</code> = 0 group, because the level-1 daily sleep and pain
-scores are group mean centered at each person’s latent means and the
-numeric level-2 predictors are centered at their grand means. Grand mean
-centering the level-2 predictors affects only this estimate. Without
-centering, the intercept would be the expected latent affect mean for a
-male with latent sleep and pain means and a stress score of zero, but
-every slope and variance in the table would be the same.</p>
+intercepts) are the dependent variable.</p>
+<pre><code>OUTCOME MODEL ESTIMATES:
+
+Latent Variable:   b0c        
+
+Grand Mean Centered: pain.mean[person] sleep.mean[person] stress
+
+
+Parameters                         Estimate     StdDev       2.5%      97.5%      ChiSq     PValue      N_Eff 
+                                ------------------------------------------------------------------------------
+Variances:                      
+  Residual Var.                       1.336      0.191      1.023      1.775        ---        ---   6404.836 
+
+Coefficients:                   
+  Intercept                           5.343      0.189      4.968      5.714    798.845      0.000   3102.370 
+  sleep.mean[person]                  0.447      0.090      0.272      0.628     24.756      0.000   5183.114 
+  pain.mean[person]                  -0.011      0.073     -0.155      0.135      0.021      0.886   6103.691 
+  female                              0.132      0.224     -0.304      0.576      0.352      0.553   7101.516 
+  stress                             -0.522      0.201     -0.913     -0.123      6.724      0.010   6597.316 
+
+Standard Deviations:            
+  Residual SD                         1.156      0.081      1.011      1.332        ---        ---   6387.421 
+
+Standardized Coefficients:      
+  sleep.mean[person]                  0.436      0.078      0.275      0.575     31.110      0.000   5139.664 
+  pain.mean[person]                  -0.013      0.084     -0.177      0.154      0.021      0.885   6094.092 
+  female                              0.046      0.077     -0.104      0.198      0.356      0.551   7076.970 
+  stress                             -0.216      0.081     -0.369     -0.051      7.097      0.008   6410.066 
+
+Proportion Variance Explained   
+  by Coefficients                     0.327      0.065      0.197      0.452        ---        ---   6051.388 
+  by Residual Variation               0.673      0.065      0.548      0.803        ---        ---   6051.388 
+
+                                ------------------------------------------------------------------------------</code></pre>
+<p>The <code>Intercept</code> row is the fixed intercept (<span class="math inline">\gamma_{00}</span>). The estimate of 5.34 is the
+latent positive affect mean for the <code>female</code> = 0 group,
+because the level-1 daily sleep and pain scores are group mean centered
+at each person’s latent means and the numeric level-2 predictors are
+centered at their grand means. Grand mean centering the level-2
+predictors affects only this estimate. Without centering, the intercept
+would be the expected latent affect mean for a male with latent sleep
+and pain means and a stress score of zero, but every slope and variance
+in the table would be the same.</p>
 <p>The <code>sleep.mean[person]</code> row is the between-person sleep
 slope (<span class="math inline">\gamma_{01}</span>). It is a level-2
 (person-level) slope describing between-person differences. The estimate
@@ -4188,68 +4224,9 @@ the level-2 (between-person) variation in the random intercepts that the
 level-2 predictors explain. The estimate of .33 is the proportion of the
 random intercept (between-person) variation explained by the level-2
 predictors.</p>
-<pre><code>OUTCOME MODEL ESTIMATES:
-
-Latent Variable:   b0c        
-
-Grand Mean Centered: pain.mean[person] sleep.mean[person] stress
-
-
-Parameters                         Estimate     StdDev       2.5%      97.5%      ChiSq     PValue      N_Eff 
-                                ------------------------------------------------------------------------------
-Variances:                      
-  Residual Var.                       1.336      0.191      1.023      1.775        ---        ---   6404.836 
-
-Coefficients:                   
-  Intercept                           5.343      0.189      4.968      5.714    798.845      0.000   3102.370 
-  sleep.mean[person]                  0.447      0.090      0.272      0.628     24.756      0.000   5183.114 
-  pain.mean[person]                  -0.011      0.073     -0.155      0.135      0.021      0.886   6103.691 
-  female                              0.132      0.224     -0.304      0.576      0.352      0.553   7101.516 
-  stress                             -0.522      0.201     -0.913     -0.123      6.724      0.010   6597.316 
-
-Standard Deviations:            
-  Residual SD                         1.156      0.081      1.011      1.332        ---        ---   6387.421 
-
-Standardized Coefficients:      
-  sleep.mean[person]                  0.436      0.078      0.275      0.575     31.110      0.000   5139.664 
-  pain.mean[person]                  -0.013      0.084     -0.177      0.154      0.021      0.885   6094.092 
-  female                              0.046      0.077     -0.104      0.198      0.356      0.551   7076.970 
-  stress                             -0.216      0.081     -0.369     -0.051      7.097      0.008   6410.066 
-
-Proportion Variance Explained   
-  by Coefficients                     0.327      0.065      0.197      0.452        ---        ---   6051.388 
-  by Residual Variation               0.673      0.065      0.548      0.803        ---        ---   6051.388 
-
-                                ------------------------------------------------------------------------------</code></pre>
 <p><strong>Level-1 Model for Positive Affect</strong></p>
 <p>The <code>Outcome Variable: posaff</code> table summarizes the
-level-1 equation. The <code>b0c</code> row shows a coefficient fixed at
-1, which reflects that each person’s random intercept enters that
-person’s daily scores directly.</p>
-<p>The <code>sleep</code> row is the within-person sleep slope (<span class="math inline">\beta_{1}</span>). It is a level-1 (within-person)
-slope describing day-to-day differences for the same person. The
-estimate of 0.04 is the expected affect difference between two daily
-sleep scores from the same person that differ by one point, controlling
-for within-person pain (95% interval = [0.01, 0.07], <em>p</em> =
-.010).</p>
-<p>The <code>pain</code> row is the within-person pain slope (<span class="math inline">\beta_{2}</span>). It is also a level-1
-(within-person) slope. The estimate of –0.08 is the expected affect
-difference between two daily pain scores from the same person that
-differ by one point, controlling for within-person sleep (95% interval =
-[–0.11, –0.04], <em>p</em> &lt; .001).</p>
-<p>The <code>Residual Var.</code> row is the variance of the level-1
-residuals (<span class="math inline">\sigma^2_{\varepsilon}</span>). The
-estimate of 1.52 is the average squared distance between the level-1
-affect observations and their predicted values. The
-<code>Residual SD</code> row is its square root. The estimate of 1.23 is
-the average distance between the level-1 affect observations and their
-predicted values.</p>
-<p>The <code>by Coefficients</code> row of
-<code>Proportion Variance Explained</code> is a level-1 <span class="math inline">R^2</span> statistic. It is not the proportion of
-the total variation in positive affect. Instead, it is the proportion of
-the level-1 (within-person) variation that the level-1 predictors
-explain. The estimate of .01 is the proportion of within-cluster
-variance explained by the within-cluster predictors.</p>
+level-1 equation.</p>
 <pre><code>OUTCOME MODEL ESTIMATES:
 
 Outcome Variable:  posaff     
@@ -4279,6 +4256,33 @@ Proportion Variance Explained
   by Residual Variation               0.987      0.005      0.975      0.995        ---        ---   4934.842 
 
                                 ------------------------------------------------------------------------------</code></pre>
+<p>The <code>b0c</code> row shows a coefficient fixed at 1, which
+reflects that each person’s random intercept enters that person’s daily
+scores directly.</p>
+<p>The <code>sleep</code> row is the within-person sleep slope (<span class="math inline">\beta_{1}</span>). It is a level-1 (within-person)
+slope describing day-to-day differences for the same person. The
+estimate of 0.04 is the expected affect difference between two daily
+sleep scores from the same person that differ by one point, controlling
+for within-person pain (95% interval = [0.01, 0.07], <em>p</em> =
+.010).</p>
+<p>The <code>pain</code> row is the within-person pain slope (<span class="math inline">\beta_{2}</span>). It is also a level-1
+(within-person) slope. The estimate of –0.08 is the expected affect
+difference between two daily pain scores from the same person that
+differ by one point, controlling for within-person sleep (95% interval =
+[–0.11, –0.04], <em>p</em> &lt; .001).</p>
+<p>The <code>Residual Var.</code> row is the variance of the level-1
+residuals (<span class="math inline">\sigma^2_{\varepsilon}</span>). The
+estimate of 1.52 is the average squared distance between the level-1
+affect observations and their predicted values. The
+<code>Residual SD</code> row is its square root. The estimate of 1.23 is
+the average distance between the level-1 affect observations and their
+predicted values.</p>
+<p>The <code>by Coefficients</code> row of
+<code>Proportion Variance Explained</code> is a level-1 <span class="math inline">R^2</span> statistic. It is not the proportion of
+the total variation in positive affect. Instead, it is the proportion of
+the level-1 (within-person) variation that the level-1 predictors
+explain. The estimate of .01 is the proportion of within-cluster
+variance explained by the within-cluster predictors.</p>
 </div>
 </div>
 <div id="model-comparison" class="section level1">
@@ -4672,13 +4676,6 @@ Proportion Variance Explained
 
                                 ------------------------------------------------------------------------------</code></pre>
 <p><strong>Level-1 Model for Positive Affect</strong></p>
-<p>MCMC estimation yields an estimate of the variation within each
-cluster. To convey the magnitude of the variational differences, Blimp
-computes the mean and quartiles of the variance distribution and
-includes these summaries on the output. The
-<code>Mean Residual Var.</code> row is the average of the
-person-specific level-1 residual variances, and the <code>Q25%</code>,
-<code>Q50%</code>, and <code>Q75%</code> rows are the quartiles.</p>
 <pre><code>OUTCOME MODEL ESTIMATES:
 
 Outcome Variable:  posaff     
@@ -4709,6 +4706,13 @@ Proportion Variance Explained
   by Residual Variation               0.495      0.053      0.391      0.599        ---        ---   3489.106 
 
                                 ------------------------------------------------------------------------------</code></pre>
+<p>MCMC estimation yields an estimate of the variation within each
+cluster. To convey the magnitude of the variational differences, Blimp
+computes the mean and quartiles of the variance distribution and
+includes these summaries on the output. The
+<code>Mean Residual Var.</code> row is the average of the
+person-specific level-1 residual variances, and the <code>Q25%</code>,
+<code>Q50%</code>, and <code>Q75%</code> rows are the quartiles.</p>
 <p><strong>Comparing the Two Models</strong></p>
 <p>The table below collects the estimates, posterior standard
 deviations, and <em>p</em>-values from the homogeneous and heterogeneous

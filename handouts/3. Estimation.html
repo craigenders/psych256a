@@ -3516,12 +3516,39 @@ above 100.</p>
 <p><strong>Level-2 Model for the Random Intercepts</strong></p>
 <p>The <code>Latent Variable: b0c</code> table summarizes the level-2
 equation, where the outcome’s latent cluster means (the random
-intercepts) are the dependent variable. The <code>Intercept</code> row
-is the fixed intercept (<span class="math inline">\gamma_{00}</span>).
-The estimate of 5.42 is the positive affect grand mean (i.e., the mean
-of the latent person means) because the level-1 daily sleep scores are
-group mean centered at each person’s latent sleep mean and the level-2
-latent sleep means are centered at the grand mean.</p>
+intercepts) are the dependent variable.</p>
+<pre><code>OUTCOME MODEL ESTIMATES:
+
+Latent Variable:   b0c        
+
+Grand Mean Centered: sleep.mean[person]
+
+
+Parameters                         Estimate     StdDev       2.5%      97.5%      ChiSq     PValue      N_Eff 
+                                ------------------------------------------------------------------------------
+Variances:                      
+  Residual Var.                       1.381      0.193      1.068      1.812        ---        ---   6390.663 
+
+Coefficients:                   
+  Intercept                           5.421      0.123      5.176      5.664   1928.791      0.000   3234.373 
+  sleep.mean[person]                  0.537      0.082      0.379      0.699     42.880      0.000   5266.719 
+
+Standard Deviations:            
+  Residual SD                         1.175      0.081      1.033      1.346        ---        ---   6367.415 
+
+Standardized Coefficients:      
+  sleep.mean[person]                  0.530      0.064      0.391      0.638     67.543      0.000   5496.074 
+
+Proportion Variance Explained   
+  by Coefficients                     0.280      0.066      0.153      0.407        ---        ---   5471.030 
+  by Residual Variation               0.720      0.066      0.593      0.847        ---        ---   5471.030 
+
+                                ------------------------------------------------------------------------------</code></pre>
+<p>The <code>Intercept</code> row is the fixed intercept (<span class="math inline">\gamma_{00}</span>). The estimate of 5.42 is the
+positive affect grand mean (i.e., the mean of the latent person means)
+because the level-1 daily sleep scores are group mean centered at each
+person’s latent sleep mean and the level-2 latent sleep means are
+centered at the grand mean.</p>
 <p>The <code>sleep.mean[person]</code> row is the between-person slope
 (<span class="math inline">\gamma_{01}</span>). It is a level-2
 (person-level) slope describing between-person differences. The estimate
@@ -3580,38 +3607,39 @@ For the level-2 residual variance, the posterior standard deviation of
 parameters, and the 95% interval limits [1.07, 1.81] define a range that
 contains the most likely variance values. The interval limits can be
 asymmetric around the estimate.</p>
+<p><strong>Level-1 Model for Positive Affect</strong></p>
+<p>The <code>Outcome Variable: posaff</code> table summarizes the
+level-1 equation.</p>
 <pre><code>OUTCOME MODEL ESTIMATES:
 
-Latent Variable:   b0c        
+Outcome Variable:  posaff     
 
-Grand Mean Centered: sleep.mean[person]
+Group Mean Centered: sleep
 
 
 Parameters                         Estimate     StdDev       2.5%      97.5%      ChiSq     PValue      N_Eff 
                                 ------------------------------------------------------------------------------
 Variances:                      
-  Residual Var.                       1.381      0.193      1.068      1.812        ---        ---   6390.663 
+  Residual Var.                       1.530      0.045      1.446      1.621        ---        ---   7625.498 
 
 Coefficients:                   
-  Intercept                           5.421      0.123      5.176      5.664   1928.791      0.000   3234.373 
-  sleep.mean[person]                  0.537      0.082      0.379      0.699     42.880      0.000   5266.719 
+  b0c                               @ 1.000        ---        ---        ---        ---        ---        --- 
+  sleep                               0.049      0.016      0.018      0.080      9.858      0.002   5588.864 
 
 Standard Deviations:            
-  Residual SD                         1.175      0.081      1.033      1.346        ---        ---   6367.415 
+  Residual SD                         1.237      0.018      1.202      1.273        ---        ---   7622.957 
 
 Standardized Coefficients:      
-  sleep.mean[person]                  0.530      0.064      0.391      0.638     67.543      0.000   5496.074 
+  sleep                               0.069      0.022      0.025      0.111      9.910      0.002   5536.760 
 
 Proportion Variance Explained   
-  by Coefficients                     0.280      0.066      0.153      0.407        ---        ---   5471.030 
-  by Residual Variation               0.720      0.066      0.593      0.847        ---        ---   5471.030 
+  by Coefficients                     0.005      0.003      0.001      0.012        ---        ---   5752.645 
+  by Residual Variation               0.995      0.003      0.988      0.999        ---        ---   5752.645 
 
                                 ------------------------------------------------------------------------------</code></pre>
-<p><strong>Level-1 Model for Positive Affect</strong></p>
-<p>The <code>Outcome Variable: posaff</code> table summarizes the
-level-1 equation. The <code>b0c</code> row shows a coefficient fixed at
-1, which reflects that each person’s random intercept enters that
-person’s daily scores directly.</p>
+<p>The <code>b0c</code> row shows a coefficient fixed at 1, which
+reflects that each person’s random intercept enters that person’s daily
+scores directly.</p>
 <p>The <code>sleep</code> row is the within-person slope (<span class="math inline">\beta_{1}</span>). It is a level-1 (within-person)
 slope describing day-to-day differences for the same person. The
 estimate of 0.05 is the expected affect difference between two daily
@@ -3658,33 +3686,6 @@ variance, the posterior standard deviation of 0.04 estimates the
 standard deviation of the plausible variance parameters, and the 95%
 interval limits [1.45, 1.62] define a range that contains the most
 likely variance values.</p>
-<pre><code>OUTCOME MODEL ESTIMATES:
-
-Outcome Variable:  posaff     
-
-Group Mean Centered: sleep
-
-
-Parameters                         Estimate     StdDev       2.5%      97.5%      ChiSq     PValue      N_Eff 
-                                ------------------------------------------------------------------------------
-Variances:                      
-  Residual Var.                       1.530      0.045      1.446      1.621        ---        ---   7625.498 
-
-Coefficients:                   
-  b0c                               @ 1.000        ---        ---        ---        ---        ---        --- 
-  sleep                               0.049      0.016      0.018      0.080      9.858      0.002   5588.864 
-
-Standard Deviations:            
-  Residual SD                         1.237      0.018      1.202      1.273        ---        ---   7622.957 
-
-Standardized Coefficients:      
-  sleep                               0.069      0.022      0.025      0.111      9.910      0.002   5536.760 
-
-Proportion Variance Explained   
-  by Coefficients                     0.005      0.003      0.001      0.012        ---        ---   5752.645 
-  by Residual Variation               0.995      0.003      0.988      0.999        ---        ---   5752.645 
-
-                                ------------------------------------------------------------------------------</code></pre>
 </div>
 <div id="references" class="section level1">
 <h1>References</h1>
