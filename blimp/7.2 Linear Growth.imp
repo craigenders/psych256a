@@ -13,6 +13,7 @@ MODEL:
   b0c ~~ b1c;                                             # random effect correlation
   level1:                                                 # model block label
   severity ~ intercept@b0c time@b1c;                      # level-1 model
+SIMPLE: time | b1c@quantile;                              # growth curves at slope percentiles
 SEED: 90291;                                              # random number seed
 BURN: 10000;                                              # warm-up iterations
 ITER: 10000;                                              # analysis iterations

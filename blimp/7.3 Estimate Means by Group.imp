@@ -11,6 +11,7 @@ MODEL:
   b0c ~ intercept drug;                                   # level-2 model: random intercept
   level1:                                                 # model block label
   severity ~ intercept@b0c week week*drug;                # level-1 model
+SIMPLE: week | drug;                                      # means by week for each drug condition
 SEED: 90291;                                              # random number seed
 BURN: 10000;                                              # warm-up iterations
 ITER: 10000;                                              # analysis iterations

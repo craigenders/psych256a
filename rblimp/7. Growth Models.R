@@ -2,7 +2,6 @@
 
 # packages and r-square function
 library(rblimp)
-library(ggplot2)
 source('https://raw.githubusercontent.com/craigenders/psych256a/main/rights-sterba/rsquare_mlm.R')
 
 # READ DATA ----
@@ -53,20 +52,23 @@ model2 <- rblimp(
     b0c ~~ b1c;                                           # random effect correlation
     level1:                                               # model block label
     severity ~ intercept@b0c time@b1c;                    # level-1 model',
+  simple = 'time | b1c@quantile',
   seed = 90291,
   burn = 10000,
   iter = 10000,
   nimps = 20)
 
-# print output, r-square decomposition
+# print output
 output(model2)
-rsquare_mlm(model2, 'severity')
 
 # PLOTS FOR MODEL 2 ----
 
 # distribution and diagnostic plots
 distribution_plots(model2)
 diagnostic_plots(model2)
+
+# plot growth curves at the 16th, 50th, and 84th percentiles of the random slopes
+simple_plot(severity ~ time | b1c, model2)
 
 # GROUP-BY-TIME REPEATED MEASURES ANALYSIS ----
 
@@ -82,6 +84,7 @@ model3 <- rblimp(
     b0c ~ intercept drug;                                 # level-2 model: random intercept
     level1:                                               # model block label
     severity ~ intercept@b0c week week*drug;              # level-1 model',
+  simple = 'week | drug',
   seed = 90291,
   burn = 10000,
   iter = 10000,
@@ -96,13 +99,8 @@ output(model3)
 distribution_plots(model3)
 diagnostic_plots(model3)
 
-# plot the means by drug condition and week from the imputed data sets
-imps3 <- do.call(rbind, model3@imputations)
-means3 <- aggregate(severity ~ week + drug, data = imps3, FUN = mean)
-ggplot(means3, aes(x = week, y = severity, color = factor(drug))) +
-  geom_line() +
-  geom_point() +
-  labs(x = 'Week', y = 'Severity', color = 'Drug')
+# plot the means by drug condition and week
+simple_plot(severity ~ week | drug, model3)
 
 # LINEAR GROWTH MODEL WITH A TIME-INVARIANT PREDICTOR ----
 
