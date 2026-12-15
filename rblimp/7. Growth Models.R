@@ -2,6 +2,7 @@
 
 # packages and r-square function
 library(rblimp)
+library(ggplot2)
 source('https://raw.githubusercontent.com/craigenders/psych256a/main/rights-sterba/rsquare_mlm.R')
 
 # READ DATA ----
@@ -10,32 +11,13 @@ source('https://raw.githubusercontent.com/craigenders/psych256a/main/rights-ster
 filepath <- "https://raw.githubusercontent.com/craigenders/psych256a/main/data/clinicaltrial.csv"
 clinicaltrial <- read.csv(filepath)
 
-# REPEATED MEASURES ANALYSIS ----
+# MEANS BY DRUG CONDITION AND WEEK ----
 
-# estimate the mean at each week
-model1 <- rblimp(
-  data = clinicaltrial,
-  clusterid = 'person',
-  nominal = 'week',
-  latent = 'person = b0c',
-  model = '
-    level2:                                               # model block label
-    b0c ~ intercept;                                      # level-2 model: random intercept
-    level1:                                               # model block label
-    severity ~ intercept@b0c week;                        # level-1 model',
-  seed = 90291,
-  burn = 10000,
-  iter = 10000,
-  nimps = 20)
-
-# print output
-output(model1)
-
-# PLOTS FOR MODEL 1 ----
-
-# distribution and diagnostic plots
-distribution_plots(model1)
-diagnostic_plots(model1)
+# plot the severity means at each week for each drug condition
+ggplot(clinicaltrial, aes(x = week, y = severity, color = factor(drug))) +
+  labs(x = 'Week', y = 'Severity', color = 'Drug') +
+  stat_summary(fun = mean, geom = 'line', na.rm = TRUE) +
+  stat_summary(fun = mean, geom = 'point', na.rm = TRUE)
 
 # LINEAR GROWTH MODEL ----
 

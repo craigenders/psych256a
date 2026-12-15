@@ -3317,9 +3317,10 @@ exchange means differ by one point, controlling for team-level climate.
 The <code>climate</code> row (<span class="math inline">\gamma_{02}</span> = 0.21) is the expected
 empowerment difference between two teams whose climate ratings differ by
 one point, controlling for team-average leader–member exchange. The
-<code>Residual Var.</code> row (<span class="math inline">\sigma^2_{u_0}</span> = 0.80) is the average squared
-distance between the level-2 latent empowerment means and their
-predicted values.</p>
+<code>Residual SD</code> row (<span class="math inline">\sigma_{u_0}</span> = 0.89) is the average distance
+between the level-2 latent empowerment means and their predicted values,
+and the <code>Residual Var.</code> row (<span class="math inline">\sigma^2_{u_0}</span> = 0.80) is its square, the
+average squared distance.</p>
 <p><strong>Level-1 Model for Empowerment</strong></p>
 <pre><code>OUTCOME MODEL ESTIMATES:
 
@@ -3355,9 +3356,10 @@ Proportion Variance Explained
 exchange scores from the same team that differ by one point, controlling
 for sex. The <code>male</code> row (<span class="math inline">\beta_{2}</span> = 1.70) is the expected empowerment
 difference for males (relative to females), controlling for within-team
-leader–member exchange. The <code>Residual Var.</code> row (<span class="math inline">\sigma^2_{\varepsilon}</span> = 13.25) is the
-average squared distance between the level-1 empowerment scores and
-their predicted values.</p>
+leader–member exchange. The <code>Residual SD</code> row (<span class="math inline">\sigma_{\varepsilon}</span> = 3.64) is the average
+distance between the level-1 empowerment scores and their predicted
+values, and the <code>Residual Var.</code> row (<span class="math inline">\sigma^2_{\varepsilon}</span> = 13.25) is its
+square, the average squared distance.</p>
 <p><strong>R-Square Decomposition</strong></p>
 <p>The <code>by Coefficients</code> rows in the Blimp output are
 level-specific.</p>
@@ -3785,13 +3787,12 @@ estimate of 0.22 is the expected empowerment difference between two
 teams whose climate ratings differ by one point, controlling for
 team-average leader–member exchange (95% interval = [0.12, 0.33],
 <em>p</em> &lt; .001).</p>
-<p>The <code>Residual Var.</code> row is the variance of the random
-intercept residuals (<span class="math inline">\sigma^2_{u_0}</span>).
-The estimate of 0.83 is the average squared distance between the level-2
-latent empowerment means and their predicted values. The
-<code>Residual SD</code> row is its square root. The estimate of 0.91 is
-the average distance between the level-2 latent empowerment means and
-their predicted values.</p>
+<p>The <code>Residual SD</code> row is the standard deviation of the
+random intercept residuals (<span class="math inline">\sigma_{u_0}</span>). The estimate of 0.91 is the
+average distance between the level-2 latent empowerment means and their
+predicted values. The <code>Residual Var.</code> row is its square
+(<span class="math inline">\sigma^2_{u_0}</span> = 0.83), the average
+squared distance.</p>
 <p>The <code>by Coefficients</code> row of
 <code>Proportion Variance Explained</code> is a level-2 <span class="math inline">R^2</span> statistic. It is not the proportion of
 the total variation in empowerment. Instead, it is the proportion of the
@@ -3827,13 +3828,12 @@ scores from the same team that differ by one point, controlling for sex
 removes each team’s mean, a one-point change is meaningful only for two
 employees from the same team.</p>
 <p>Although this association holds on average, the slope varies across
-teams. The <code>Residual Var.</code> row is the variance of the slope
-residuals (<span class="math inline">\sigma^2_{u_1}</span>). The
-estimate of 0.20 is the average squared distance between the
-team-specific leader–member exchange slopes and the average slope. The
-<code>Residual SD</code> row is its square root. The estimate of 0.45 is
-the average distance between the team-specific leader–member exchange
-slopes and the average slope.</p>
+teams. The <code>Residual SD</code> row is the standard deviation of the
+slope residuals (<span class="math inline">\sigma_{u_1}</span>). The
+estimate of 0.45 is the average distance between the team-specific
+leader–member exchange slopes and the average slope. The
+<code>Residual Var.</code> row is its square (<span class="math inline">\sigma^2_{u_1}</span> = 0.20), the average squared
+distance.</p>
 <p><strong>Random Effect Correlation</strong></p>
 <p>The random intercepts (team-specific latent empowerment means) and
 the random slopes (team-specific leader–member exchange effects) are
@@ -3897,13 +3897,12 @@ row is the level-1 (within-team) slope for sex (<span class="math inline">\beta_
 expected empowerment difference for males (relative to females),
 controlling for within-team leader–member exchange (95% interval =
 [1.06, 2.41], <em>p</em> &lt; .001).</p>
-<p>The <code>Residual Var.</code> row is the variance of the level-1
-residuals (<span class="math inline">\sigma^2_{\varepsilon}</span>). The
-estimate of 12.15 is the average squared distance between the level-1
-empowerment scores and their predicted values. The
-<code>Residual SD</code> row is its square root. The estimate of 3.49 is
-the average distance between the level-1 empowerment scores and their
-predicted values.</p>
+<p>The <code>Residual SD</code> row is the standard deviation of the
+level-1 residuals (<span class="math inline">\sigma_{\varepsilon}</span>). The estimate of 3.49
+is the average distance between the level-1 empowerment scores and their
+predicted values. The <code>Residual Var.</code> row is its square
+(<span class="math inline">\sigma^2_{\varepsilon}</span> = 12.15), the
+average squared distance.</p>
 <p>The <code>by Coefficients</code> row of
 <code>Proportion Variance Explained</code> is a level-1 <span class="math inline">R^2</span> statistic. It is not the proportion of
 the total variation in empowerment. Instead, it is the proportion of the
@@ -4413,11 +4412,12 @@ Correlations:
 
                                 ------------------------------------------------------------------------------</code></pre>
 <p>In the <code>Latent Variable: b2c</code> table, the
-<code>Intercept</code> row is the mean sex slope (<span class="math inline">\gamma_{20}</span> = 1.73), and the
-<code>Residual Var.</code> row is the variance of the sex slopes across
-teams (<span class="math inline">\sigma^2_{u_2}</span> = 2.22). The
-<code>Covariance Matrix</code> table now has three covariances and
-correlations.</p>
+<code>Intercept</code> row is the mean sex slope (<span class="math inline">\gamma_{20}</span> = 1.73). The
+<code>Residual SD</code> row is the standard deviation of the sex slopes
+across teams (<span class="math inline">\sigma_{u_2}</span> = 1.49), and
+the <code>Residual Var.</code> row is its square (<span class="math inline">\sigma^2_{u_2}</span> = 2.22), the average squared
+distance. The <code>Covariance Matrix</code> table now has three
+covariances and correlations.</p>
 <p><strong>Level-1 Model for Empowerment</strong></p>
 <p>The <code>male</code> slope now enters through <code>b2c</code>, so
 the level-1 table has no fixed <code>male</code> row.</p>

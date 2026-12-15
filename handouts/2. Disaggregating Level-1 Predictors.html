@@ -3410,8 +3410,9 @@ Proportion Variance Explained
 
                                 ------------------------------------------------------------------------------</code></pre>
 <p>The <code>Intercept</code> row is the grand mean (<span class="math inline">\gamma_{00}</span>), which is the mean of the latent
-person means. The <code>Residual Var.</code> row is the variance of the
-level-2 residuals (<span class="math inline">\sigma^2_{u_0}</span>). The
+person means. The <code>Residual SD</code> row is the standard deviation
+of the level-2 residuals (<span class="math inline">\sigma_{u_0}</span>), and the
+<code>Residual Var.</code> row is its square (<span class="math inline">\sigma^2_{u_0}</span>). The
 <code>by Coefficients</code> row of
 <code>Proportion Variance Explained</code> is a level-2 <span class="math inline">R^2</span> statistic. It is not the proportion of
 the total variation in each variable. Instead, it is the proportion of
@@ -3461,8 +3462,9 @@ Proportion Variance Explained
   by Residual Variation               1.000      0.000      1.000      1.000        ---        ---        --- 
 
                                 ------------------------------------------------------------------------------</code></pre>
-<p>The <code>Residual Var.</code> row is the variance of the level-1
-residuals (<span class="math inline">\sigma^2_{\varepsilon}</span>).</p>
+<p>The <code>Residual SD</code> row is the standard deviation of the
+level-1 residuals (<span class="math inline">\sigma_{\varepsilon}</span>), and the
+<code>Residual Var.</code> row is its square (<span class="math inline">\sigma^2_{\varepsilon}</span>).</p>
 <p><strong>Intraclass Correlations</strong></p>
 <p>The <code>GENERATED PARAMETERS</code> section reports the intraclass
 correlations that the <code>PARAMETERS</code> command defined.</p>
@@ -3761,12 +3763,12 @@ Proportion Variance Explained
 positive affect grand mean (i.e., the mean of the latent person means)
 because the level-1 daily sleep scores are group mean centered at each
 person’s latent sleep mean.</p>
-<p>The <code>Residual Var.</code> row is the variance of the level-2
-residuals (<span class="math inline">\sigma^2_{u_0}</span>). The
-estimate of 1.91 is the average squared distance between the level-2
-latent affect means and the grand mean. The <code>Residual SD</code> row
-is its square root. The estimate of 1.38 is the average distance between
-the level-2 latent affect means and the grand mean.</p>
+<p>The <code>Residual SD</code> row is the standard deviation of the
+level-2 residuals (<span class="math inline">\sigma_{u_0}</span>). The
+estimate of 1.38 is the average distance between the level-2 latent
+affect means and the grand mean. The <code>Residual Var.</code> row is
+its square (<span class="math inline">\sigma^2_{u_0}</span> = 1.91), the
+average squared distance.</p>
 <p>The <code>by Coefficients</code> row of
 <code>Proportion Variance Explained</code> is a level-2 <span class="math inline">R^2</span> statistic. It is not the proportion of
 the total variation in positive affect. Instead, it is the proportion of
@@ -3810,13 +3812,12 @@ scores directly.</p>
 slope describing day-to-day differences for the same person. The
 estimate of 0.05 is the expected affect difference between two daily
 sleep scores from the same person that differ by one point.</p>
-<p>The <code>Residual Var.</code> row is the variance of the level-1
-residuals (<span class="math inline">\sigma^2_{\varepsilon}</span>). The
-estimate of 1.53 is the average squared distance between the level-1
-affect observations and their predicted values. The
-<code>Residual SD</code> row is its square root. The estimate of 1.24 is
-the average distance between the level-1 affect observations and their
-predicted values.</p>
+<p>The <code>Residual SD</code> row is the standard deviation of the
+level-1 residuals (<span class="math inline">\sigma_{\varepsilon}</span>). The estimate of 1.24
+is the average distance between the level-1 affect observations and
+their predicted values. The <code>Residual Var.</code> row is its square
+(<span class="math inline">\sigma^2_{\varepsilon}</span> = 1.53), the
+average squared distance.</p>
 <p>The <code>by Coefficients</code> row of
 <code>Proportion Variance Explained</code> is a level-1 <span class="math inline">R^2</span> statistic. It is not the proportion of
 the total variation in positive affect. Instead, it is the proportion of
@@ -4100,13 +4101,12 @@ mean.</p>
 (person-level) slope describing between-person differences. The estimate
 of 0.54 is the expected difference in latent affect means between two
 individuals whose latent sleep means differ by one point.</p>
-<p>The <code>Residual Var.</code> row is the variance of the level-2
-residuals (<span class="math inline">\sigma^2_{u_0}</span>). The
-estimate of 1.37 is the average squared distance between the level-2
-latent affect means and their predicted values. The
-<code>Residual SD</code> row is its square root. The estimate of 1.17 is
-the average distance between the level-2 latent affect means and their
-predicted values.</p>
+<p>The <code>Residual SD</code> row is the standard deviation of the
+level-2 residuals (<span class="math inline">\sigma_{u_0}</span>). The
+estimate of 1.17 is the average distance between the level-2 latent
+affect means and their predicted values. The <code>Residual Var.</code>
+row is its square (<span class="math inline">\sigma^2_{u_0}</span> =
+1.37), the average squared distance.</p>
 <p>The <code>by Coefficients</code> row of
 <code>Proportion Variance Explained</code> is a level-2 <span class="math inline">R^2</span> statistic. It is not the proportion of
 the total variation in positive affect. Instead, it is the proportion of
@@ -4140,13 +4140,12 @@ Proportion Variance Explained
 <p>The <code>b0c</code> row shows a coefficient fixed at 1, which
 reflects that each person’s random intercept enters that person’s daily
 scores directly.</p>
-<p>The <code>Residual Var.</code> row is the variance of the level-1
-residuals (<span class="math inline">\sigma^2_{\varepsilon}</span>). The
-estimate of 1.54 is the average squared distance between the level-1
-affect observations and their latent person means. The
-<code>Residual SD</code> row is its square root. The estimate of 1.24 is
-the average distance between the level-1 affect observations and their
-latent person means.</p>
+<p>The <code>Residual SD</code> row is the standard deviation of the
+level-1 residuals (<span class="math inline">\sigma_{\varepsilon}</span>). The estimate of 1.24
+is the average distance between the level-1 affect observations and
+their latent person means. The <code>Residual Var.</code> row is its
+square (<span class="math inline">\sigma^2_{\varepsilon}</span> = 1.54),
+the average squared distance.</p>
 </div>
 </div>
 <div id="within--and-between-cluster-predictors" class="section level1">
@@ -4449,13 +4448,12 @@ centered at the grand mean.</p>
 (person-level) slope describing between-person differences. The estimate
 of 0.54 is the expected difference in latent affect means between two
 individuals whose latent sleep means differ by one point.</p>
-<p>The <code>Residual Var.</code> row is the variance of the level-2
-residuals (<span class="math inline">\sigma^2_{u_0}</span>). The
-estimate of 1.38 is the average squared distance between the level-2
-latent affect means and their predicted values. The
-<code>Residual SD</code> row is its square root. The estimate of 1.18 is
-the average distance between the level-2 latent affect means and their
-predicted values.</p>
+<p>The <code>Residual SD</code> row is the standard deviation of the
+level-2 residuals (<span class="math inline">\sigma_{u_0}</span>). The
+estimate of 1.18 is the average distance between the level-2 latent
+affect means and their predicted values. The <code>Residual Var.</code>
+row is its square (<span class="math inline">\sigma^2_{u_0}</span> =
+1.38), the average squared distance.</p>
 <p>The <code>by Coefficients</code> row of
 <code>Proportion Variance Explained</code> is a level-2 <span class="math inline">R^2</span> statistic. It is not the proportion of
 the total variation in positive affect. Instead, it is the proportion of
@@ -4500,13 +4498,12 @@ scores directly.</p>
 slope describing day-to-day differences for the same person. The
 estimate of 0.05 is the expected affect difference between two daily
 sleep scores from the same person that differ by one point.</p>
-<p>The <code>Residual Var.</code> row is the variance of the level-1
-residuals (<span class="math inline">\sigma^2_{\varepsilon}</span>). The
-estimate of 1.53 is the average squared distance between the level-1
-affect observations and their predicted values. The
-<code>Residual SD</code> row is its square root. The estimate of 1.24 is
-the average distance between the level-1 affect observations and their
-predicted values.</p>
+<p>The <code>Residual SD</code> row is the standard deviation of the
+level-1 residuals (<span class="math inline">\sigma_{\varepsilon}</span>). The estimate of 1.24
+is the average distance between the level-1 affect observations and
+their predicted values. The <code>Residual Var.</code> row is its square
+(<span class="math inline">\sigma^2_{\varepsilon}</span> = 1.53), the
+average squared distance.</p>
 <p>The <code>by Coefficients</code> row of
 <code>Proportion Variance Explained</code> is a level-1 <span class="math inline">R^2</span> statistic. It is not the proportion of
 the total variation in positive affect. Instead, it is the proportion of
