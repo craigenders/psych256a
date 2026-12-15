@@ -987,14 +987,19 @@ print.blimp_rsquare <- function(x, digits = attr(x, "digits"), ...) {
 
 # LOADER FOR USE OUTSIDE RBLIMP ----
 
-# when the file is sourced (not part of the package), point its functions at
-# rblimp's namespace so they can use the package's internal helpers
+# when the file is sourced (not part of the package), keep its functions in a
+# private environment whose parent is rblimp's namespace, so they can use the
+# package's internal helpers but find their own functions first (rblimp now
+# has internal functions with the same names)
 if (identical(environment(), globalenv())) {
-    for (.f in c('rsquare_mlm', grep('^rsquare_mlm_', ls(), value = TRUE),
-                 'render_rsquare', 'print.blimp_rsquare')) {
+    .rsq_env <- new.env(parent = asNamespace('rblimp'))
+    .rsq_fns <- c('rsquare_mlm', grep('^rsquare_mlm_', ls(), value = TRUE),
+                  'render_rsquare', 'print.blimp_rsquare')
+    for (.f in .rsq_fns) {
         .fn <- get(.f)
-        environment(.fn) <- asNamespace('rblimp')
+        environment(.fn) <- .rsq_env
+        assign(.f, .fn, envir = .rsq_env)
         assign(.f, .fn)
     }
-    rm(.f, .fn)
+    rm(.f, .fn, .rsq_fns, .rsq_env)
 }
