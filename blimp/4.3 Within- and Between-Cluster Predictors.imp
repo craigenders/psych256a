@@ -7,7 +7,7 @@ ORDINAL: female;                                          # binary and ordinal v
 LATENT: person = b0j;                                     # define latent variables
 CENTER:
   groupmean = sleep pain;                                 # center at latent group means
-  grandmean = sleep.mean pain.mean stress;                # center at grand means
+  grandmean = sleep.mean pain.mean female stress;         # center at grand means
 MODEL:
   level2:                                                 # model block label
   b0j ~ intercept sleep.mean pain.mean female stress;     # level-2 model: random intercept

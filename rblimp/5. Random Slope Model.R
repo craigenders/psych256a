@@ -40,7 +40,7 @@ model2 <- rblimp(
   ordinal = 'male',
   latent = 'team = b0j',
   center = '
-    groupmean = lmx;                                      # center at latent group means
+    groupmean = lmx male;                                 # center at latent group means
     grandmean = lmx.mean climate;                         # center at grand means',
   model = '
     level2:                                               # model block label
@@ -71,7 +71,7 @@ model3 <- rblimp(
   ordinal = 'male',
   latent = 'team = b0j b1j',
   center = '
-    groupmean = lmx;                                      # center at latent group means
+    groupmean = lmx male;                                 # center at latent group means
     grandmean = lmx.mean climate;                         # center at grand means',
   model = '
     level2:                                               # model block label
@@ -82,8 +82,8 @@ model3 <- rblimp(
     empower ~ intercept@b0j lmx@b1j male;                 # level-1 model',
   simple = 'lmx | b1j@quantile',
   seed = 90291,
-  burn = 10000,
-  iter = 10000,
+  burn = 20000,
+  iter = 20000,
   nimps = 20)
 
 # print output, r-square decomposition
@@ -108,7 +108,7 @@ model4 <- rblimp(
   ordinal = 'male',
   latent = 'team = b0j b1j b2j',
   center = '
-    groupmean = lmx;                                      # center at latent group means
+    groupmean = lmx male;                                 # center at latent group means
     grandmean = lmx.mean climate;                         # center at grand means',
   model = '
     level2:                                               # model block label
@@ -122,8 +122,8 @@ model4 <- rblimp(
     'lmx | b1j@quantile',
     'male | b2j@quantile'),
   seed = 90291,
-  burn = 10000,
-  iter = 10000,
+  burn = 20000,
+  iter = 20000,
   nimps = 20)
 
 # print output, r-square decomposition

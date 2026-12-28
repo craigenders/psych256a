@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smushed Slope Explorer</title>
+<meta name="claude:search" content="An interactive classroom tool for multilevel modeling. Sliders set a level-1 predictor's ICC, the number of observations per cluster, the ratio of the between-cluster slope to the within-cluster slope, and the outcome's ICC. A scatterplot of ten clusters and a curve show where the single smushed slope from a random intercept model lands between the two level-specific slopes, with large readouts of the slope and its weights. Also called a conflated or total slope explorer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* IDEA   one slope standing in for two: show where the smushed slope lands and why
+   LAYOUT controls band on top, two figures side by side, readouts row, then the weighted-average formula
+   COLOUR white ground, slate ink, burnt orange marks the smushed slope only
+   TYPE   Source Sans 3 throughout */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15191c);--ink:light-dark(#333f48,#e7ebee);--mute:light-dark(#6b7780,#9aa6ae);--rule:light-dark(#d9dee2,#323a40);--acc:light-dark(#bf5700,#ff8a3d);--panel:light-dark(#f4f6f7,#1d2226);--dot:light-dark(#333f48,#c9d1d6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.theme{font:inherit;font-size:15px;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer;white-space:nowrap;flex:none}
+.theme:hover{border-color:var(--acc)}
+h1{font-size:clamp(30px,4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;font-weight:800;text-wrap:balance}
+.lede{margin:0 0 22px;color:var(--mute);max-width:78ch}
+</style>
+<div class="top">
+  <h1>Smushed Slope Explorer</h1>
+  <button type="button" class="theme" id="themeBtn" aria-label="Switch between light and dark mode">Dark mode</button>
+</div>
+<p class="lede">A random intercept model with one intact level-1 predictor returns a single slope. That slope is a weighted average of the within-cluster and between-cluster slopes. Set the ratio of the between-cluster slope to the within-cluster slope, then change the predictor's ICC and the cluster size to see where the single slope lands. The buttons under "Try" set up specific examples. Watch how the orange line and the weights respond.</p>
+
+<style>
+.controls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 28px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:18px 20px}
+.ctl{grid-column:span 3}
+.ctl.sm{grid-column:span 3}
+.ctl label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:600}
+.ctl output{font-size:26px;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums}
+.ctl.sm output{color:var(--ink)}
+.ctl small{display:block;color:var(--mute);font-size:14px}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc);cursor:pointer}
+.presets{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.presets span{color:var(--mute);font-size:15px;margin-right:4px}
+.presets button{font:inherit;font-size:15px;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.presets button:hover{border-color:var(--acc)}
+.presets button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+@media(max-width:900px){.ctl,.ctl.sm{grid-column:span 3}}
+@media(max-width:600px){.ctl,.ctl.sm{grid-column:1/-1}}
+</style>
+<div class="controls">
+  <div class="ctl">
+    <label for="icc">Predictor ICC <output id="iccOut" for="icc">0.39</output></label>
+    <input id="icc" type="range" min="0" max="1" step="0.01" value="0.39">
+    <small>Share of the predictor's variance that sits between clusters</small>
+  </div>
+  <div class="ctl">
+    <label for="rho">Outcome ICC <output id="rhoOut" for="rho">0.54</output></label>
+    <input id="rho" type="range" min="0" max="0.95" step="0.01" value="0.54">
+    <small>Between-cluster share of the outcome's leftover variance</small>
+  </div>
+  <div class="ctl">
+    <label for="nj">Observations per cluster <output id="njOut" for="nj">20</output></label>
+    <input id="nj" type="range" min="2" max="50" step="1" value="20">
+    <small>Days per person, students per school, partners per couple</small>
+  </div>
+  <div class="ctl">
+    <label for="ratio">Slope ratio <output id="ratioOut" for="ratio">1.0</output></label>
+    <input id="ratio" type="range" min="1" max="5" step="0.1" value="1">
+    <small id="ratioNote">How many times larger the between-cluster slope is. The within-cluster slope is held at 0.10.</small>
+  </div>
+  <div class="presets" id="presets"><span>Try:</span></div>
+</div>
+
+<style>
+.figs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:24px}
+.figs h2{font-size:20px;margin:0 0 2px;font-weight:700}
+.figs p{margin:0 0 8px;color:var(--mute);font-size:15px}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin:0 0 6px}
+.key span{display:inline-flex;align-items:center;gap:7px}
+.key svg{flex:none}
+.fig{position:relative;min-height:360px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font-family:"Source Sans 3",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+@media(max-width:900px){.figs{grid-template-columns:minmax(0,1fr)}.fig{min-height:300px}}
+</style>
+<div class="figs">
+  <div>
+    <h2>What these data look like</h2>
+    <p id="capData">Ten of the clusters. Each faint dot is one observation and each solid dot is a cluster mean.</p>
+    <div class="key">
+      <span><svg width="34" height="10" aria-hidden="true"><line x1="1" x2="33" y1="5" y2="5" stroke="var(--acc)" stroke-width="4" stroke-dasharray="9 5"/></svg>Smushed slope</span>
+      <span><svg width="34" height="10" aria-hidden="true"><line x1="1" x2="33" y1="5" y2="5" stroke="var(--ink)" stroke-width="2.5"/></svg>Between-cluster slope</span>
+      <span><svg width="34" height="10" aria-hidden="true"><line x1="1" x2="33" y1="5" y2="5" stroke="var(--mute)" stroke-width="2"/></svg>Within-cluster slopes</span>
+    </div>
+    <div class="fig"><svg id="scatter" role="img" aria-label="Scatterplot of ten clusters with within-cluster, between-cluster and smushed regression lines"></svg></div>
+  </div>
+  <div>
+    <h2>Where the smushed slope lands</h2>
+    <p id="capCurve">The curve is for the current cluster size. The horizontal lines are the two slopes it averages.</p>
+    <div class="fig"><svg id="curve" role="img" aria-label="Smushed slope as a function of the predictor's ICC"></svg></div>
+  </div>
+</div>
+
+<style>
+.comp{margin-top:22px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:18px 20px}
+.comp h2{font-size:18px;margin:0 0 10px;font-weight:700}
+.eq{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;font-size:clamp(20px,2.4vw,28px);font-weight:700;font-variant-numeric:tabular-nums}
+.eq .t{display:inline-flex;flex-direction:column}
+.eq .t small{font-size:13px;font-weight:400;color:var(--mute)}
+.eq .res{color:var(--acc);font-weight:800}
+.split{display:flex;height:22px;border-radius:4px;overflow:hidden;margin-top:14px;background:var(--rule)}
+.split i{display:block;height:100%}
+.split .w{background:var(--mute)}
+.split .b{background:var(--ink)}
+.splitk{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--mute);margin-top:4px}
+.note{margin-top:22px;font-size:14px;color:var(--mute);max-width:100ch}
+.note p{margin:0 0 8px}
+</style>
+<div class="comp">
+  <h2>The smushed slope is a weighted average</h2>
+  <div class="eq">
+    <span class="t"><span id="eWw"></span><small>weight</small></span><span>&times;</span>
+    <span class="t"><span id="eBw"></span><small>within slope</small></span><span>+</span>
+    <span class="t"><span id="eWb"></span><small>weight</small></span><span>&times;</span>
+    <span class="t"><span id="eBb"></span><small>between slope</small></span><span>=</span>
+    <span class="t res"><span id="eRes"></span><small>smushed slope</small></span>
+  </div>
+  <div class="split" aria-hidden="true"><i class="w" id="sW"></i><i class="b" id="sB"></i></div>
+  <div class="splitk"><span id="kW"></span><span id="kB"></span></div>
+</div>
+
+<div class="note">
+  <p>Weight on the between-cluster slope = &psi; &times; n &times; ICC<sub>X</sub> &divide; [(n &minus; 1 + &psi;)(1 &minus; ICC<sub>X</sub>) + &psi; &times; n &times; ICC<sub>X</sub>], where &psi; = (1 &minus; ICC<sub>Y</sub>) &divide; (1 &minus; ICC<sub>Y</sub> + n &times; ICC<sub>Y</sub>), n is the number of observations per cluster, and ICC<sub>Y</sub> is the outcome ICC the single-slope model estimates after the predictor.</p>
+  <p>These are large-sample values for balanced clusters. The number of clusters does not change the weights. The plotted data are simulated to match the slider values, and points beyond the plot limits sit at the edge.</p>
+</div>
+
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+
+// EXAMPLES ----
+const presets = [
+  {name:"Equal within and between",       icc:.39, nj:20, ratio:1, rho:.54, base:.10},
+  {name:"Weak within, strong between",    icc:.39, nj:20, ratio:5, rho:.54, base:.10},
+  {name:"Same slopes, 3 per cluster",     icc:.39, nj:3,  ratio:5, rho:.54, base:.10},
+  {name:"Couples (2 per cluster)",        icc:.39, nj:2,  ratio:5, rho:.54, base:.10},
+  {name:"Predictor varies mostly between", icc:.90, nj:20, ratio:5, rho:.54, base:.10}
+];
+
+// THE STATISTIC ----
+// weight the random intercept (GLS) slope puts on the between-cluster slope
+function weightBetween(icc, n, rho) {
+  const psi = (1 - rho) / (1 - rho + n * rho);
+  const den = (n - 1 + psi) * (1 - icc) + psi * n * icc;
+  return den > 0 ? psi * n * icc / den : 0;
+}
+const smushed = (icc, n, rho, bw, bb) => { const w = weightBetween(icc, n, rho); return (1 - w) * bw + w * bb; };
+
+// FORMATTING ----
+const f2 = v => { const s = v.toFixed(2); return s === "-0.00" ? "0.00" : s.replace("-", "\u2212"); };
+const pct = w => { const p = w * 100; return p === 0 ? "0%" : p < 1 ? "<1%" : p > 99 && p < 100 ? ">99%" : Math.round(p) + "%"; };
+
+// SEEDED DRAWS (so the scatterplot morphs instead of reshuffling) ----
+let seed = 20261221;
+const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const gauss = () => { let u = 0, v = 0; while (!u) u = rnd(); while (!v) v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+const K = 10, MAXN = 50;
+const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+const dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0);
+function standardize(a) { const m = mean(a), c = a.map(v => v - m), sd = Math.sqrt(dot(c, c) / c.length); return sd > 1e-9 ? c.map(v => v / sd) : c.map(() => 0); }
+// cluster-level scores: predictor means (U) and outcome residuals (V), uncorrelated
+const U = standardize([-1.55, -1.00, -0.66, -0.38, -0.12, 0.12, 0.38, 0.66, 1.00, 1.55]);
+let V = standardize([0.5, -1.2, 0.9, -0.3, 1.3, -1.4, 0.2, -0.8, 1.1, -0.3]);
+{ const b = dot(V, U) / K; V = standardize(V.map((v, i) => v - b * U[i])); }
+const Eraw = Array.from({length: K}, () => Array.from({length: MAXN}, gauss));
+const Rraw = Array.from({length: K}, () => Array.from({length: MAXN}, gauss));
+
+// STATE ----
+// the within-cluster slope is held at S.base, and the ratio sets the between-cluster slope
+const S = {icc: .39, nj: 20, ratio: 1, rho: .54, base: .10, bw: .10, bb: .10, active: 0};
+const ids = ["icc", "nj", "ratio", "rho"];
+function setSlopes() { S.bw = S.base; S.bb = Math.round(S.ratio * S.base * 1000) / 1000; }
+// the ratio runs from 1 (equal slopes) to 5
+function setRatioRange() {
+  const lim = 5, el = $("ratio");
+  el.max = lim; el.min = 1;
+  S.ratio = Math.max(+el.min, Math.min(+el.max, S.ratio));
+}
+
+const pb = $("presets");
+pb.insertAdjacentHTML("beforeend", presets.map((p, i) => `<button type="button" data-i="${i}" aria-pressed="false">${p.name}</button>`).join(""));
+pb.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const p = presets[+b.dataset.i];
+  for (const id of ids) { S[id] = p[id]; $(id).value = p[id]; }
+  S.base = p.base; setRatioRange(); $("ratio").value = S.ratio;
+  S.active = +b.dataset.i; setSlopes(); update();
+});
+for (const id of ids) $(id).addEventListener("input", () => { for (const k of ids) S[k] = +$(k).value; S.active = -1; setSlopes(); update(); });
+
+// FIGURE 1: SCATTERPLOT ----
+function drawScatter() {
+  const s = $("scatter"), W = s.clientWidth, H = s.clientHeight; if (!W || !H) return;
+  const m = {l: 44, r: 14, t: 12, b: 44}, w = W - m.l - m.r, h = H - m.t - m.b, lim = 3.6;
+  const cl = v => Math.max(-lim, Math.min(lim, v));
+  const X = v => m.l + (cl(v) + lim) / (2 * lim) * w, Y = v => m.t + h - (cl(v) + lim) / (2 * lim) * h;
+  const n = S.nj, a = Math.sqrt(S.icc), b = Math.sqrt(1 - S.icc), sx = 1.25, sy = 0.9;
+  const su = sy * Math.sqrt(S.rho), se = sy * Math.sqrt(1 - S.rho);
+  const bs = smushed(S.icc, n, S.rho, S.bw, S.bb);
+  const r = n > 30 ? 2.1 : n > 12 ? 2.7 : 3.4;
+  const ticks = [-3, -2, -1, 0, 1, 2, 3];
+  let out = `<defs><clipPath id="clipS"><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}"/></clipPath></defs>`;
+  out += ticks.map(v => `<text x="${X(v)}" y="${H - m.b + 20}" text-anchor="middle" font-size="14">${v < 0 ? "\u2212" + -v : v}</text><text x="${m.l - 8}" y="${Y(v) + 5}" text-anchor="end" font-size="14">${v < 0 ? "\u2212" + -v : v}</text>`).join("");
+  out += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--rule)" stroke-width="1.5"/><line x1="${X(0)}" x2="${X(0)}" y1="${m.t}" y2="${m.t + h}" stroke="var(--rule)" stroke-width="1.5"/>`;
+  out += `<line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${m.t + h}" stroke="var(--ink)" stroke-width="2"/><line x1="${m.l}" x2="${W - m.r}" y1="${m.t + h}" y2="${m.t + h}" stroke="var(--ink)" stroke-width="2"/>`;
+  out += `<text x="${m.l + w / 2}" y="${H - 6}" text-anchor="middle" font-size="14">Predictor (grand mean centered)</text>`;
+  let dots = "", lines = "", means = "";
+  for (let k = 0; k < K; k++) {
+    const e = standardize(Eraw[k].slice(0, n));
+    let res = standardize(Rraw[k].slice(0, n));
+    const p = dot(res, e) / n; res = standardize(res.map((v, i) => v - p * e[i]));   // residuals uncorrelated with the predictor
+    const mx = sx * a * U[k], my = S.bb * mx + su * V[k];
+    for (let i = 0; i < n; i++) {
+      const xw = sx * b * e[i];
+      dots += `<circle cx="${X(mx + xw).toFixed(1)}" cy="${Y(my + S.bw * xw + se * res[i]).toFixed(1)}" r="${r}" fill="var(--dot)" fill-opacity=".34"/>`;
+    }
+    const half = sx * b * 1.9;
+    if (half > 0.02) lines += `<line x1="${X(mx - half)}" y1="${Y(my - S.bw * half)}" x2="${X(mx + half)}" y2="${Y(my + S.bw * half)}" stroke="var(--mute)" stroke-width="1.6"/>`;
+    means += `<circle cx="${X(mx)}" cy="${Y(my)}" r="4.5" fill="var(--ink)" stroke="var(--bg)" stroke-width="1.5"/>`;
+  }
+  const full = (slope, attr) => `<line x1="${m.l}" y1="${m.t + h - (slope * -lim + lim) / (2 * lim) * h}" x2="${W - m.r}" y2="${m.t + h - (slope * lim + lim) / (2 * lim) * h}" ${attr}/>`;
+  out += `<g clip-path="url(#clipS)">${dots}${lines}`;
+  if (S.icc > 0.005) out += full(S.bb, `stroke="var(--ink)" stroke-width="2.5"`);
+  out += full(bs, `stroke="var(--acc)" stroke-width="4" stroke-dasharray="11 6"`) + means + `</g>`;
+  s.innerHTML = out;
+  $("capData").textContent = S.icc <= 0.005
+    ? "Ten of the clusters. With a predictor ICC of 0, every cluster has the same predictor mean, so there is no between-cluster slope to estimate."
+    : S.icc >= 0.995
+    ? "Ten of the clusters. With a predictor ICC of 1, scores do not vary within a cluster, so there is no within-cluster slope to estimate."
+    : "Ten of the clusters. Each faint dot is one observation and each solid dot is a cluster mean.";
+}
+
+// FIGURE 2: SLOPE AS A FUNCTION OF THE PREDICTOR ICC ----
+function drawCurve() {
+  const s = $("curve"), W = s.clientWidth, H = s.clientHeight; if (!W || !H) return;
+  const m = {l: 56, r: 18, t: 18, b: 48}, w = W - m.l - m.r, h = H - m.t - m.b;
+  const lo0 = Math.min(S.bw, S.bb), hi0 = Math.max(S.bw, S.bb), pad = Math.max(0.12, (hi0 - lo0) * 0.2);
+  const lo = lo0 - pad, hi = hi0 + pad;
+  const X = v => m.l + v * w, Y = v => m.t + h - (v - lo) / (hi - lo) * h;
+  const step = [0.05, 0.1, 0.2, 0.25, 0.5].find(st => (hi - lo) / st <= 6) || 0.5;
+  const yt = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) yt.push(Math.round(v * 100) / 100);
+  const xt = W < 520 ? [0, .25, .5, .75, 1] : [0, .1, .2, .3, .4, .5, .6, .7, .8, .9, 1];
+  const pts = []; for (let i = 0; i <= 200; i++) { const x = i / 200; pts.push(`${X(x).toFixed(1)},${Y(smushed(x, S.nj, S.rho, S.bw, S.bb)).toFixed(1)}`); }
+  const bs = smushed(S.icc, S.nj, S.rho, S.bw, S.bb), px = X(S.icc), py = Y(bs);
+  // reference line labels, kept apart when the two slopes are close
+  let yw = Y(S.bw) - 8, yb = Y(S.bb) - 8;
+  if (Math.abs(yw - yb) < 20) { if (S.bw >= S.bb) yb = Y(S.bb) + 20; else yw = Y(S.bw) + 20; }
+  const lx = Math.min(Math.max(px, m.l + 30), W - m.r - 30);
+  const ly = py - 16 < m.t + 14 ? py + 30 : py - 16;
+  s.innerHTML =
+    yt.map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${m.l - 8}" y="${Y(v) + 5}" text-anchor="end" font-size="14">${f2(v)}</text>`).join("") +
+    xt.map(v => `<text x="${X(v)}" y="${H - m.b + 22}" text-anchor="middle" font-size="14">${v === 0 ? "0" : v === 1 ? "1" : String(v).replace(/^0/, "")}</text>`).join("") +
+    `<text x="${m.l + w / 2}" y="${H - 6}" text-anchor="middle" font-size="14">Predictor ICC</text>` +
+    `<line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${m.t + h}" stroke="var(--ink)" stroke-width="2"/><line x1="${m.l}" x2="${W - m.r}" y1="${m.t + h}" y2="${m.t + h}" stroke="var(--ink)" stroke-width="2"/>` +
+    `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(S.bw)}" y2="${Y(S.bw)}" stroke="var(--mute)" stroke-width="2"/>` +
+    `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(S.bb)}" y2="${Y(S.bb)}" stroke="var(--ink)" stroke-width="2.5"/>` +
+    `<text x="${W - m.r - 6}" y="${yw}" text-anchor="end" font-size="14">Within = ${f2(S.bw)}</text>` +
+    `<text x="${W - m.r - 6}" y="${yb}" text-anchor="end" font-size="14">Between = ${f2(S.bb)}</text>` +
+    `<polyline points="${pts.join(" ")}" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linejoin="round"/>` +
+    `<line x1="${px}" x2="${px}" y1="${py}" y2="${m.t + h}" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="3 4"/>` +
+    `<circle cx="${px}" cy="${py}" r="8" fill="var(--acc)" stroke="var(--bg)" stroke-width="3"/>` +
+    `<text x="${lx}" y="${ly}" text-anchor="middle" font-size="22" font-weight="800">${f2(bs)}</text>`;
+  $("capCurve").textContent = `The curve is for ${S.nj} observations per cluster and an outcome ICC of ${S.rho.toFixed(2)}. The horizontal lines are the two slopes it averages.`;
+}
+
+// READOUTS ----
+function update() {
+  const w = weightBetween(S.icc, S.nj, S.rho), bs = (1 - w) * S.bw + w * S.bb;
+  $("iccOut").textContent = S.icc.toFixed(2); $("njOut").textContent = S.nj;
+  $("ratioOut").textContent = S.ratio.toFixed(1).replace("-", "\u2212");
+  $("ratioNote").textContent = `How many times larger the between-cluster slope is. The within-cluster slope is held at ${f2(S.base)}.`; $("rhoOut").textContent = S.rho.toFixed(2);
+  $("eWw").textContent = pct(1 - w); $("eBw").textContent = f2(S.bw);
+  $("eWb").textContent = pct(w);     $("eBb").textContent = f2(S.bb);
+  $("eRes").textContent = f2(bs);
+  $("sW").style.width = ((1 - w) * 100).toFixed(2) + "%"; $("sB").style.width = (w * 100).toFixed(2) + "%";
+  $("kW").textContent = `Within-cluster weight ${pct(1 - w)}`; $("kB").textContent = `Between-cluster weight ${pct(w)}`;
+  for (const b of pb.querySelectorAll("button")) b.setAttribute("aria-pressed", String(+b.dataset.i === S.active));
+  drawScatter(); drawCurve();
+}
+new ResizeObserver(drawScatter).observe($("scatter"));
+new ResizeObserver(drawCurve).observe($("curve"));
+
+// START (restores the sliders after a republish) ----
+function start(d) {
+  if (d && ids.every(k => typeof d[k] === "number")) { for (const k of ids) S[k] = d[k];  S.active = typeof d.active === "number" ? d.active : -1; }
+  setRatioRange();
+  for (const k of ids) $(k).value = S[k];
+  setSlopes(); update();
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({...S}));
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+
+// LIGHT / DARK TOGGLE ----
+const root = document.documentElement, tb = $("themeBtn");
+const sysDark = () => window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
+const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : sysDark();
+const setTheme = t => { root.dataset.theme = t; tb.textContent = t === "dark" ? "Light mode" : "Dark mode"; try { localStorage.setItem("smushed-theme", t); } catch (e) {} drawScatter(); drawCurve(); };
+let saved = null; try { saved = localStorage.getItem("smushed-theme"); } catch (e) {}
+if (saved === "dark" || saved === "light") root.dataset.theme = saved;
+tb.textContent = isDark() ? "Light mode" : "Dark mode";
+tb.addEventListener("click", () => setTheme(isDark() ? "light" : "dark"));
+if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { tb.textContent = isDark() ? "Light mode" : "Dark mode"; });
+}
+</script>
+</body>
+</html>

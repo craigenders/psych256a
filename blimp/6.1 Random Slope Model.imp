@@ -6,7 +6,7 @@ CLUSTERID: team;                                          # cluster-level identi
 ORDINAL: male;                                            # binary and ordinal variables
 LATENT: team = b0j b1j;                                   # define latent variables
 CENTER:
-  groupmean = lmx;                                        # center at latent group means
+  groupmean = lmx male;                                   # center at latent group means
   grandmean = lmx.mean climate;                           # center at grand means
 MODEL:
   level2:                                                 # model block label

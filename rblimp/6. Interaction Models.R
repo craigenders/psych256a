@@ -18,7 +18,7 @@ model1 <- rblimp(
   ordinal = 'male',
   latent = 'team = b0j b1j',
   center = '
-    groupmean = lmx;                                      # center at latent group means
+    groupmean = lmx male;                                 # center at latent group means
     grandmean = lmx.mean climate;                         # center at grand means',
   model = '
     level2:                                               # model block label
@@ -51,7 +51,7 @@ model2 <- rblimp(
   ordinal = 'male',
   latent = 'team = b0j b1j',
   center = '
-    groupmean = lmx;                                      # center at latent group means
+    groupmean = lmx male;                                 # center at latent group means
     grandmean = lmx.mean climate;                         # center at grand means',
   model = '
     level2:                                               # model block label

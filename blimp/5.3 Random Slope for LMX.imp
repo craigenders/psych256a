@@ -6,7 +6,7 @@ CLUSTERID: team;                                          # cluster-level identi
 ORDINAL: male;                                            # binary and ordinal variables
 LATENT: team = b0j b1j;                                   # define latent variables
 CENTER:
-  groupmean = lmx;                                        # center at latent group means
+  groupmean = lmx male;                                   # center at latent group means
   grandmean = lmx.mean climate;                           # center at grand means
 MODEL:
   level2:                                                 # model block label
@@ -17,5 +17,5 @@ MODEL:
   empower ~ intercept@b0j lmx@b1j male;                   # level-1 model
 SIMPLE: lmx | b1j@quantile;                               # slopes at the 16th, 50th, and 84th percentiles of b1j
 SEED: 90291;                                              # random number seed
-BURN: 10000;                                              # warm-up iterations
-ITER: 10000;                                              # analysis iterations
+BURN: 20000;                                              # warm-up iterations
+ITER: 20000;                                              # analysis iterations

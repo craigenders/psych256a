@@ -53,7 +53,7 @@ model3 <- rblimp(
   latent = 'person = b0j',
   center = '
     groupmean = sleep pain;                               # center at latent group means
-    grandmean = sleep.mean pain.mean stress;              # center at grand means',
+    grandmean = sleep.mean pain.mean female stress;       # center at grand means',
   model = '
     level2:                                               # model block label
     b0j ~ intercept sleep.mean pain.mean female stress;   # level-2 model: random intercept
@@ -84,7 +84,7 @@ model4 <- rblimp(
   latent = 'person = b0j',
   center = '
     groupmean = sleep pain;                               # center at latent group means
-    grandmean = sleep.mean pain.mean stress;              # center at grand means',
+    grandmean = sleep.mean pain.mean female stress;       # center at grand means',
   model = '
     level2:                                               # model block label
     b0j ~ intercept sleep.mean pain.mean female stress;   # level-2 model: random intercept
