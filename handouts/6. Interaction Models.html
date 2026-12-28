@@ -3061,17 +3061,10 @@ shows whether a variable differs among employees in the same team (level
 </table>
 <div id="accessing-the-data" class="section level2">
 <h2>Accessing the Data</h2>
-<p><strong>Blimp.</strong> Download <a href="https://raw.githubusercontent.com/craigenders/psych256a/main/data/worksat.csv">worksat.csv</a>
-and save it in the same folder as the Blimp script.</p>
-<pre><code>DATA: worksat.csv;
-# VARIABLES: id team turnover male empower lmx relqual jobsat climate;
-MISSING: NA;</code></pre>
-<p><strong>rblimp.</strong> The code below reads the file from the
-course repository and loads the R-square function.</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">library</span>(rblimp)</span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&#39;https://raw.githubusercontent.com/craigenders/psych256a/main/rights-sterba/rsquare_mlm.R&#39;</span>)</span>
-<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>filepath <span class="ot">&lt;-</span> <span class="st">&quot;https://raw.githubusercontent.com/craigenders/psych256a/main/data/worksat.csv&quot;</span></span>
-<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>worksat <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(filepath)</span></code></pre></div>
+<p>The code below reads the file from the course repository.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(rblimp)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>filepath <span class="ot">&lt;-</span> <span class="st">&quot;https://raw.githubusercontent.com/craigenders/psych256a/main/data/worksat.csv&quot;</span></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>worksat <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(filepath)</span></code></pre></div>
 </div>
 </div>
 <div id="random-slope-model" class="section level1">
@@ -3251,39 +3244,39 @@ available only in rblimp.</li>
 </ul>
 <p><strong>rblimp Script</strong></p>
 <p>The rblimp script lists each Blimp command as an argument to the
-<code>rblimp()</code> function. The <code>rsquare_mlm()</code>,
+<code>rblimp()</code> function. The <code>rsquare()</code>,
 <code>simple_plot()</code>, <code>distribution_plots()</code>, and
 <code>diagnostic_plots()</code> functions are available only in
 rblimp.</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>model2 <span class="ot">&lt;-</span> <span class="fu">rblimp</span>(</span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="at">data =</span> worksat,</span>
-<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="at">clusterid =</span> <span class="st">&#39;team&#39;</span>,</span>
-<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  <span class="at">ordinal =</span> <span class="st">&#39;male&#39;</span>,</span>
-<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>  <span class="at">latent =</span> <span class="st">&#39;team = b0j b1j&#39;</span>,</span>
-<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>  <span class="at">center =</span> <span class="st">&#39;</span></span>
-<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="st">    groupmean = lmx;                                      # center at latent group means</span></span>
-<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="st">    grandmean = lmx.mean climate;                         # center at grand means&#39;</span>,</span>
-<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>  <span class="at">model =</span> <span class="st">&#39;</span></span>
-<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="st">    level2:                                               # model block label</span></span>
-<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="st">    b0j ~ intercept lmx.mean climate;                     # level-2 model: random intercept</span></span>
-<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="st">    b1j ~ intercept climate;                              # level-2 model: random slope</span></span>
-<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="st">    b0j ~~ b1j;                                           # random effect correlation</span></span>
-<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="st">    level1:                                               # model block label</span></span>
-<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a><span class="st">    empower ~ intercept@b0j lmx@b1j male;                 # level-1 model&#39;</span>,</span>
-<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a>  <span class="at">simple =</span> <span class="st">&#39;lmx | climate&#39;</span>,</span>
-<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">90291</span>,</span>
-<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a>  <span class="at">burn =</span> <span class="dv">10000</span>,</span>
-<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a>  <span class="at">iter =</span> <span class="dv">10000</span>,</span>
-<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a>  <span class="at">nimps =</span> <span class="dv">20</span>)</span>
-<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a></span>
-<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a><span class="fu">output</span>(model2)</span>
-<span id="cb5-23"><a href="#cb5-23" tabindex="-1"></a><span class="fu">rsquare_mlm</span>(model2, <span class="st">&#39;empower&#39;</span>)                 <span class="co"># rblimp only</span></span>
-<span id="cb5-24"><a href="#cb5-24" tabindex="-1"></a><span class="fu">distribution_plots</span>(model2)                     <span class="co"># rblimp only</span></span>
-<span id="cb5-25"><a href="#cb5-25" tabindex="-1"></a><span class="fu">diagnostic_plots</span>(model2)                       <span class="co"># rblimp only</span></span>
-<span id="cb5-26"><a href="#cb5-26" tabindex="-1"></a><span class="fu">simple_plot</span>(empower <span class="sc">~</span> lmx <span class="sc">|</span> climate, model2)   <span class="co"># rblimp only</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>model2 <span class="ot">&lt;-</span> <span class="fu">rblimp</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>  <span class="at">data =</span> worksat,</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>  <span class="at">clusterid =</span> <span class="st">&#39;team&#39;</span>,</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>  <span class="at">ordinal =</span> <span class="st">&#39;male&#39;</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>  <span class="at">latent =</span> <span class="st">&#39;team = b0j b1j&#39;</span>,</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>  <span class="at">center =</span> <span class="st">&#39;</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="st">    groupmean = lmx;                                      # center at latent group means</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="st">    grandmean = lmx.mean climate;                         # center at grand means&#39;</span>,</span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>  <span class="at">model =</span> <span class="st">&#39;</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="st">    level2:                                               # model block label</span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="st">    b0j ~ intercept lmx.mean climate;                     # level-2 model: random intercept</span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="st">    b1j ~ intercept climate;                              # level-2 model: random slope</span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="st">    b0j ~~ b1j;                                           # random effect correlation</span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="st">    level1:                                               # model block label</span></span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a><span class="st">    empower ~ intercept@b0j lmx@b1j male;                 # level-1 model&#39;</span>,</span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a>  <span class="at">simple =</span> <span class="st">&#39;lmx | climate&#39;</span>,</span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">90291</span>,</span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a>  <span class="at">burn =</span> <span class="dv">10000</span>,</span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a>  <span class="at">iter =</span> <span class="dv">10000</span>,</span>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a>  <span class="at">nimps =</span> <span class="dv">20</span>)</span>
+<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a></span>
+<span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a><span class="fu">output</span>(model2)</span>
+<span id="cb4-23"><a href="#cb4-23" tabindex="-1"></a><span class="fu">rsquare</span>(model2, <span class="st">&#39;empower&#39;</span>)                     <span class="co"># rblimp only</span></span>
+<span id="cb4-24"><a href="#cb4-24" tabindex="-1"></a><span class="fu">distribution_plots</span>(model2)                     <span class="co"># rblimp only</span></span>
+<span id="cb4-25"><a href="#cb4-25" tabindex="-1"></a><span class="fu">diagnostic_plots</span>(model2)                       <span class="co"># rblimp only</span></span>
+<span id="cb4-26"><a href="#cb4-26" tabindex="-1"></a><span class="fu">simple_plot</span>(empower <span class="sc">~</span> lmx <span class="sc">|</span> climate, model2)   <span class="co"># rblimp only</span></span></code></pre></div>
 <p><strong>Blimp Script</strong></p>
-<p>The Blimp script uses identical commands. It reads
-<code>worksat.csv</code> from the folder that contains the script.</p>
+<p>Although we are using rblimp in this course, the corresponding syntax
+for fitting the model in Blimp Studio is shown below.</p>
 <pre><code>DATA: worksat.csv;                                        # data with names in first row
 # VARIABLES: id team turnover male empower lmx relqual jobsat climate;
 MISSING: NA;                                              # missing value code
@@ -3528,33 +3521,32 @@ lines converge, and separate at the high end.</p>
 level-specific. Each one divides the variance that a level’s predictors
 explain by the variance at that level (e.g., the variance of the random
 intercepts). The Rights and Sterba (2019) effect sizes from
-<code>rsquare_mlm()</code> divide by the model-predicted total variance
+<code>rsquare()</code> divide by the model-predicted total variance
 instead, so the same predictors receive a smaller share.</p>
 <pre><code>
 ── R-Square Decomposition: empower ──
 
 Random effects: b0j (intercept) and b1j for lmx
 
-                                         Estimate   StdDev 
-    2.5%    97.5%
+                                         Estimate   StdDev     2.5%    97.5%
 
 ── Proportion of Total Variance 
-   Fixed slopes (level-1 predictors)        0.236    0.040    0.159    0.315
-   Fixed slopes (level-2 predictors)        0.047    0.020    0.016    0.090
-   Fixed slopes (cross-level covariance)    0.008    0.008   -0.004    0.026
-   Random slope variation                   0.075    0.033    0.023    0.152
-   Random intercept variation               0.037    0.024    0.004    0.094
-   Level-1 residual                         0.590    0.047    0.494    0.678
+   Fixed slopes (level-1 predictors)        0.234    0.039    0.160    0.310
+   Fixed slopes (level-2 predictors)        0.047    0.020    0.016    0.091
+   Fixed slopes (cross-level covariance)    0.010    0.008   -0.005    0.027
+   Random slope variation                   0.075    0.034    0.022    0.153
+   Random intercept variation               0.037    0.024    0.005    0.095
+   Level-1 residual                         0.590    0.047    0.495    0.678
 
 ── Proportion of Within-Cluster Variance 
-   Fixed slopes                             0.261    0.042    0.178    0.343
-   Random slope variation                   0.083    0.037    0.025    0.167
-   Fixed and random slopes                  0.347    0.048    0.258    0.446
-   Level-1 residual                         0.653    0.048    0.554    0.742
+   Fixed slopes                             0.260    0.041    0.178    0.341
+   Random slope variation                   0.084    0.037    0.024    0.168
+   Fixed and random slopes                  0.345    0.048    0.256    0.445
+   Level-1 residual                         0.655    0.048    0.555    0.744
 
 ── Proportion of Between-Cluster Variance 
-   Fixed slopes                             0.571    0.186    0.213    0.924
-   Random intercept variation               0.429    0.186    0.076    0.787
+   Fixed slopes                             0.571    0.185    0.213    0.919
+   Random intercept variation               0.429    0.185    0.081    0.787
 ℹ Predictor moments are computed from 20 imputed data sets, each approximately paired with an equal block of iterations.
 ℹ Not centered within clusters: male. Its full variance counts at level 1.</code></pre>
 <p>The predictors explain .29 of the total variation, the random

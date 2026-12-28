@@ -3101,22 +3101,12 @@ a person (level 2).</p>
 <h2>Accessing the Data</h2>
 <p>The data file is a CSV file with a header row and <code>NA</code> for
 missing values.</p>
-<p><strong>Blimp.</strong> Download <a href="https://raw.githubusercontent.com/craigenders/psych256a/main/data/diary.csv">diary.csv</a>
-and save it in the same folder as the Blimp script. The lines below read
-the file. A header row means that no <code>VARIABLES</code> command is
-needed. The scripts in this handout nevertheless include the
-<code>VARIABLES</code> command commented out (preceded by
-<code>#</code>) so the variable names and their order in the file remain
-visible.</p>
-<pre><code>DATA: diary.csv;
-# VARIABLES: person day pain sleep posaff female painaccept catastrophize stress;
-MISSING: NA;</code></pre>
-<p><strong>rblimp.</strong> The code below reads the file from the
-course repository. The data frame is later passed to the
-<code>data</code> argument of <code>rblimp()</code>.</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">library</span>(rblimp)</span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>filepath <span class="ot">&lt;-</span> <span class="st">&quot;https://raw.githubusercontent.com/craigenders/psych256a/main/data/diary.csv&quot;</span></span>
-<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>diary <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(filepath)</span></code></pre></div>
+<p>The code below reads the file from the course repository. The data
+frame is later passed to the <code>data</code> argument of
+<code>rblimp()</code>.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(rblimp)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>filepath <span class="ot">&lt;-</span> <span class="st">&quot;https://raw.githubusercontent.com/craigenders/psych256a/main/data/diary.csv&quot;</span></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>diary <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(filepath)</span></code></pre></div>
 </div>
 </div>
 <div id="the-model-and-blimp-syntax" class="section level1">
@@ -3271,28 +3261,28 @@ means at the grand mean.</li>
 <code>posterior_plot()</code> functions are available only in rblimp.
 They graph the MCMC iterations and the parameter distributions described
 below.</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>model1 <span class="ot">&lt;-</span> <span class="fu">rblimp</span>(</span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="at">data =</span> diary,</span>
-<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="at">clusterid =</span> <span class="st">&#39;person&#39;</span>,</span>
-<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  <span class="at">latent =</span> <span class="st">&#39;person = b0j&#39;</span>,</span>
-<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>  <span class="at">center =</span> <span class="st">&#39;</span></span>
-<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="st">    groupmean = sleep;                                    # center at latent group means</span></span>
-<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="st">    grandmean = sleep.mean;                               # center at grand means&#39;</span>,</span>
-<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>  <span class="at">model =</span> <span class="st">&#39;</span></span>
-<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="st">    level2:                                               # model block label</span></span>
-<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="st">    b0j ~ intercept sleep.mean;                           # level-2 model: random intercept</span></span>
-<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="st">    level1:                                               # model block label</span></span>
-<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="st">    posaff ~ intercept@b0j sleep;                         # level-1 model&#39;</span>,</span>
-<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">90291</span>,</span>
-<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a>  <span class="at">burn =</span> <span class="dv">10000</span>,</span>
-<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a>  <span class="at">iter =</span> <span class="dv">10000</span>)</span>
-<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a></span>
-<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a><span class="fu">output</span>(model1)</span>
-<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a><span class="fu">trace_plot</span>(model1, <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">8</span>, <span class="dv">10</span>)) <span class="sc">+</span> ggplot2<span class="sc">::</span><span class="fu">xlim</span>(<span class="dv">0</span>, <span class="dv">250</span>)   <span class="co"># rblimp only</span></span>
-<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a><span class="fu">posterior_plot</span>(model1, <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">8</span>, <span class="dv">10</span>))                         <span class="co"># rblimp only</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>model1 <span class="ot">&lt;-</span> <span class="fu">rblimp</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>  <span class="at">data =</span> diary,</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>  <span class="at">clusterid =</span> <span class="st">&#39;person&#39;</span>,</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>  <span class="at">latent =</span> <span class="st">&#39;person = b0j&#39;</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>  <span class="at">center =</span> <span class="st">&#39;</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="st">    groupmean = sleep;                                    # center at latent group means</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="st">    grandmean = sleep.mean;                               # center at grand means&#39;</span>,</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>  <span class="at">model =</span> <span class="st">&#39;</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="st">    level2:                                               # model block label</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="st">    b0j ~ intercept sleep.mean;                           # level-2 model: random intercept</span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="st">    level1:                                               # model block label</span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="st">    posaff ~ intercept@b0j sleep;                         # level-1 model&#39;</span>,</span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">90291</span>,</span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a>  <span class="at">burn =</span> <span class="dv">10000</span>,</span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a>  <span class="at">iter =</span> <span class="dv">10000</span>)</span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a></span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a><span class="fu">output</span>(model1)</span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a><span class="fu">trace_plot</span>(model1, <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">8</span>, <span class="dv">10</span>)) <span class="sc">+</span> ggplot2<span class="sc">::</span><span class="fu">xlim</span>(<span class="dv">0</span>, <span class="dv">250</span>)   <span class="co"># rblimp only</span></span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a><span class="fu">posterior_plot</span>(model1, <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">8</span>, <span class="dv">10</span>))                         <span class="co"># rblimp only</span></span></code></pre></div>
 <p><strong>Blimp Script</strong></p>
-<p>The Blimp script uses identical commands. It reads
-<code>diary.csv</code> from the folder that contains the script.</p>
+<p>Although we are using rblimp in this course, the corresponding syntax
+for fitting the model in Blimp Studio is shown below.</p>
 <pre><code>DATA: diary.csv;                                          # data with names in first row
 # VARIABLES: person day pain sleep posaff female painaccept catastrophize stress;
 MISSING: NA;                                              # missing value code

@@ -1,9 +1,8 @@
 # LOAD PACKAGES ----
 
-# packages and r-square function
+# packages
 library(rblimp)
 library(ggplot2)
-source('https://raw.githubusercontent.com/craigenders/psych256a/main/rights-sterba/rsquare_mlm.R')
 
 # READ DATA ----
 
@@ -108,7 +107,7 @@ model4 <- rblimp(
 
 # print output, r-square decomposition
 output(model4)
-rsquare_mlm(model4, 'severity')
+rsquare(model4, 'severity')
 
 # PLOTS FOR MODEL 4 ----
 

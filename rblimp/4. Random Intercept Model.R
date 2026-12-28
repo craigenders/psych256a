@@ -1,8 +1,7 @@
 # LOAD PACKAGES ----
 
-# packages and r-square function
+# packages
 library(rblimp)
-source('https://raw.githubusercontent.com/craigenders/psych256a/main/rights-sterba/rsquare_mlm.R')
 
 # READ DATA ----
 
@@ -67,7 +66,7 @@ model3 <- rblimp(
 
 # print output, r-square decomposition
 output(model3)
-rsquare_mlm(model3, 'posaff')
+rsquare(model3, 'posaff')
 
 # CHECKING ASSUMPTIONS FOR MODEL 3 ----
 

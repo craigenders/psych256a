@@ -1,8 +1,7 @@
 # LOAD PACKAGES ----
 
-# packages and r-square function
+# packages
 library(rblimp)
-source('https://raw.githubusercontent.com/craigenders/psych256a/main/rights-sterba/rsquare_mlm.R')
 
 # READ DATA ----
 
@@ -35,7 +34,7 @@ model1 <- rblimp(
 
 # print output, r-square decomposition
 output(model1)
-rsquare_mlm(model1, 'empower')
+rsquare(model1, 'empower')
 
 # PLOTS FOR MODEL 1 ----
 
@@ -69,7 +68,7 @@ model2 <- rblimp(
 
 # print output, r-square decomposition
 output(model2)
-rsquare_mlm(model2, 'empower')
+rsquare(model2, 'empower')
 
 # PLOTS FOR MODEL 2 ----
 
