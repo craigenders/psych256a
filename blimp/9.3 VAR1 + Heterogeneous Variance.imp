@@ -4,18 +4,18 @@ DATA: diary.csv;                                          # data with names in f
 MISSING: NA;                                              # missing value code
 CLUSTERID: person;                                        # cluster-level identifier
 TIMEID: day;                                              # occasion-level identifier
-LATENT: person = b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain;  # define latent variables
+LATENT: person = b0j b1j b2j lnvar_posaff a0j a1j a2j lnvar_pain;  # define latent variables
 MODEL:
   level2:                                                 # model block label
-  intercept -> b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain;  # latent means
-  b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain ~~
-    b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain;      # random effect correlations
+  intercept -> b0j b1j b2j lnvar_posaff a0j a1j a2j lnvar_pain;  # latent means
+  b0j b1j b2j lnvar_posaff a0j a1j a2j lnvar_pain ~~
+    b0j b1j b2j lnvar_posaff a0j a1j a2j lnvar_pain;      # random effect correlations
   level1:                                                 # model block label
-  lag_posaff = posaff.lag - b0c;                          # center lagged affect at the person mean
-  lag_pain = pain.lag - a0c;                              # center lagged pain at the person mean
-  posaff ~ intercept@b0c lag_posaff@b1c lag_pain@b2c;     # level-1 model: affect
+  lag_posaff = posaff.lag - b0j;                          # center lagged affect at the person mean
+  lag_pain = pain.lag - a0j;                              # center lagged pain at the person mean
+  posaff ~ intercept@b0j lag_posaff@b1j lag_pain@b2j;     # level-1 model: affect
   var(posaff) ~ intercept@lnvar_posaff;                   # person-specific residual variance
-  pain ~ intercept@a0c lag_pain@a1c lag_posaff@a2c;       # level-1 model: pain
+  pain ~ intercept@a0j lag_pain@a1j lag_posaff@a2j;       # level-1 model: pain
   var(pain) ~ intercept@lnvar_pain;                       # person-specific residual variance
   posaff ~~ pain;                                         # level-1 residual correlation
 SEED: 90291;                                              # random number seed

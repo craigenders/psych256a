@@ -16,15 +16,15 @@ model1 <- rblimp(
   data = diary,
   clusterid = 'person',
   timeid = 'day',
-  latent = 'person = b0c b1c',
+  latent = 'person = b0j b1j',
   model = '
     level2:                                               # model block label
-    b0c ~ intercept;                                      # level-2 model: person mean
-    b1c ~ intercept;                                      # level-2 model: carryover slope
-    b0c ~~ b1c;                                           # random effect correlation
+    b0j ~ intercept;                                      # level-2 model: person mean
+    b1j ~ intercept;                                      # level-2 model: carryover slope
+    b0j ~~ b1j;                                           # random effect correlation
     level1:                                               # model block label
-    lag_posaff = posaff.lag - b0c;                        # center lagged affect at the person mean
-    posaff ~ intercept@b0c lag_posaff@b1c;                # level-1 model',
+    lag_posaff = posaff.lag - b0j;                        # center lagged affect at the person mean
+    posaff ~ intercept@b0j lag_posaff@b1j;                # level-1 model',
   seed = 90291,
   burn = 10000,
   iter = 10000,
@@ -46,17 +46,17 @@ model2 <- rblimp(
   data = diary,
   clusterid = 'person',
   timeid = 'day',
-  latent = 'person = b0c b1c b2c a0c a1c a2c',
+  latent = 'person = b0j b1j b2j a0j a1j a2j',
   model = '
     level2:                                               # model block label
-    intercept -> b0c b1c b2c a0c a1c a2c;                 # latent means
-    b0c b1c b2c a0c a1c a2c ~~
-      b0c b1c b2c a0c a1c a2c;                            # random effect correlations
+    intercept -> b0j b1j b2j a0j a1j a2j;                 # latent means
+    b0j b1j b2j a0j a1j a2j ~~
+      b0j b1j b2j a0j a1j a2j;                            # random effect correlations
     level1:                                               # model block label
-    lag_posaff = posaff.lag - b0c;                        # center lagged affect at the person mean
-    lag_pain = pain.lag - a0c;                            # center lagged pain at the person mean
-    posaff ~ intercept@b0c lag_posaff@b1c lag_pain@b2c;   # level-1 model: affect
-    pain ~ intercept@a0c lag_pain@a1c lag_posaff@a2c;     # level-1 model: pain
+    lag_posaff = posaff.lag - b0j;                        # center lagged affect at the person mean
+    lag_pain = pain.lag - a0j;                            # center lagged pain at the person mean
+    posaff ~ intercept@b0j lag_posaff@b1j lag_pain@b2j;   # level-1 model: affect
+    pain ~ intercept@a0j lag_pain@a1j lag_posaff@a2j;     # level-1 model: pain
     posaff ~~ pain;                                       # level-1 residual correlation',
   seed = 90291,
   burn = 10000,
@@ -79,18 +79,18 @@ model3 <- rblimp(
   data = diary,
   clusterid = 'person',
   timeid = 'day',
-  latent = 'person = b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain',
+  latent = 'person = b0j b1j b2j lnvar_posaff a0j a1j a2j lnvar_pain',
   model = '
     level2:                                               # model block label
-    intercept -> b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain;  # latent means
-    b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain ~~
-      b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain;    # random effect correlations
+    intercept -> b0j b1j b2j lnvar_posaff a0j a1j a2j lnvar_pain;  # latent means
+    b0j b1j b2j lnvar_posaff a0j a1j a2j lnvar_pain ~~
+      b0j b1j b2j lnvar_posaff a0j a1j a2j lnvar_pain;    # random effect correlations
     level1:                                               # model block label
-    lag_posaff = posaff.lag - b0c;                        # center lagged affect at the person mean
-    lag_pain = pain.lag - a0c;                            # center lagged pain at the person mean
-    posaff ~ intercept@b0c lag_posaff@b1c lag_pain@b2c;   # level-1 model: affect
+    lag_posaff = posaff.lag - b0j;                        # center lagged affect at the person mean
+    lag_pain = pain.lag - a0j;                            # center lagged pain at the person mean
+    posaff ~ intercept@b0j lag_posaff@b1j lag_pain@b2j;   # level-1 model: affect
     var(posaff) ~ intercept@lnvar_posaff;                 # person-specific residual variance
-    pain ~ intercept@a0c lag_pain@a1c lag_posaff@a2c;     # level-1 model: pain
+    pain ~ intercept@a0j lag_pain@a1j lag_posaff@a2j;     # level-1 model: pain
     var(pain) ~ intercept@lnvar_pain;                     # person-specific residual variance
     posaff ~~ pain;                                       # level-1 residual correlation',
   seed = 90291,
@@ -114,21 +114,21 @@ model4 <- rblimp(
   data = diary,
   clusterid = 'person',
   timeid = 'day',
-  latent = 'person = b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain',
+  latent = 'person = b0j b1j b2j lnvar_posaff a0j a1j a2j lnvar_pain',
   center = 'grandmean = stress',
   model = '
     level2:                                               # model block label
-    intercept -> b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain;  # latent means
-    b1c ~ stress;                                         # stress predicts affect carryover
-    a1c ~ stress;                                         # stress predicts pain carryover
-    b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain ~~
-      b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain;    # random effect correlations
+    intercept -> b0j b1j b2j lnvar_posaff a0j a1j a2j lnvar_pain;  # latent means
+    b1j ~ stress;                                         # stress predicts affect carryover
+    a1j ~ stress;                                         # stress predicts pain carryover
+    b0j b1j b2j lnvar_posaff a0j a1j a2j lnvar_pain ~~
+      b0j b1j b2j lnvar_posaff a0j a1j a2j lnvar_pain;    # random effect correlations
     level1:                                               # model block label
-    lag_posaff = posaff.lag - b0c;                        # center lagged affect at the person mean
-    lag_pain = pain.lag - a0c;                            # center lagged pain at the person mean
-    posaff ~ intercept@b0c lag_posaff@b1c lag_pain@b2c;   # level-1 model: affect
+    lag_posaff = posaff.lag - b0j;                        # center lagged affect at the person mean
+    lag_pain = pain.lag - a0j;                            # center lagged pain at the person mean
+    posaff ~ intercept@b0j lag_posaff@b1j lag_pain@b2j;   # level-1 model: affect
     var(posaff) ~ intercept@lnvar_posaff;                 # person-specific residual variance
-    pain ~ intercept@a0c lag_pain@a1c lag_posaff@a2c;     # level-1 model: pain
+    pain ~ intercept@a0j lag_pain@a1j lag_posaff@a2j;     # level-1 model: pain
     var(pain) ~ intercept@lnvar_pain;                     # person-specific residual variance
     posaff ~~ pain;                                       # level-1 residual correlation',
   seed = 90291,
@@ -152,21 +152,21 @@ model5 <- rblimp(
   data = diary,
   clusterid = 'person',
   timeid = 'day',
-  latent = 'person = b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain',
+  latent = 'person = b0j b1j b2j lnvar_posaff a0j a1j a2j lnvar_pain',
   center = 'grandmean = stress',
   model = '
     level2:                                               # model block label
-    intercept -> b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain;  # latent means
+    intercept -> b0j b1j b2j lnvar_posaff a0j a1j a2j lnvar_pain;  # latent means
     lnvar_posaff ~ stress;                                # stress predicts affect variability
     lnvar_pain ~ stress;                                  # stress predicts pain variability
-    b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain ~~
-      b0c b1c b2c lnvar_posaff a0c a1c a2c lnvar_pain;    # random effect correlations
+    b0j b1j b2j lnvar_posaff a0j a1j a2j lnvar_pain ~~
+      b0j b1j b2j lnvar_posaff a0j a1j a2j lnvar_pain;    # random effect correlations
     level1:                                               # model block label
-    lag_posaff = posaff.lag - b0c;                        # center lagged affect at the person mean
-    lag_pain = pain.lag - a0c;                            # center lagged pain at the person mean
-    posaff ~ intercept@b0c lag_posaff@b1c lag_pain@b2c;   # level-1 model: affect
+    lag_posaff = posaff.lag - b0j;                        # center lagged affect at the person mean
+    lag_pain = pain.lag - a0j;                            # center lagged pain at the person mean
+    posaff ~ intercept@b0j lag_posaff@b1j lag_pain@b2j;   # level-1 model: affect
     var(posaff) ~ intercept@lnvar_posaff;                 # person-specific residual variance
-    pain ~ intercept@a0c lag_pain@a1c lag_posaff@a2c;     # level-1 model: pain
+    pain ~ intercept@a0j lag_pain@a1j lag_posaff@a2j;     # level-1 model: pain
     var(pain) ~ intercept@lnvar_pain;                     # person-specific residual variance
     posaff ~~ pain;                                       # level-1 residual correlation',
   seed = 90291,

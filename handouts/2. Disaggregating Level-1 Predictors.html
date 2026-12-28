@@ -2982,12 +2982,12 @@ th, td { padding-right: 2.5em !important; }
 <p>Level-1 predictors require several key decisions that distinguish
 them from predictors in standard regression. One such issue is that
 level-1 predictors can exert effects at multiple levels, and
-disaggregation separates those effects. Depending on the goal,
-researchers may estimate the level-1 effect only, the level-2 effect
-only, or both simultaneously. The handout explains each model, shows how
-the model’s equations translate into Blimp syntax, and walks through the
-output. It covers the models presented in the Analysis Examples section
-of the slides.</p>
+disaggregation separates those effects. The handout estimates intraclass
+correlations, the level-1 effect alone, the level-1 and level-2 effects
+together, and a model that leaves the predictor intact. It explains each
+model, shows how the model’s equations translate into Blimp syntax, and
+walks through the output. It covers the models presented in the Analysis
+Examples section of the slides.</p>
 <p>Every analysis is shown as an <code>rblimp()</code> call and as the
 equivalent Blimp script. The two run the same engine and produce the
 same output. The rblimp script for this handout is in the course
@@ -3123,73 +3123,40 @@ predictors have little or no level-2 variation, in which case they are
 already “pure” within-cluster variables. Disaggregating a level-1
 predictor and modeling its latent cluster means is only warranted when
 there is sufficient level-2 variation.</p>
-<div id="the-model-and-blimp-syntax" class="section level2">
-<h2>The Model and Blimp Syntax</h2>
+<div id="the-model" class="section level2">
+<h2>The Model</h2>
 <p>The analysis fits an empty model to the outcome (positive affect) and
-to the predictor (sleep quality). The level-1 (within-person; daily)
-model for positive affect is shown below, and the model for sleep
-quality has the same form.</p>
+to the predictor (sleep quality). This is the unconditional model from
+the previous handout, applied to two variables. The level-1
+(within-person; daily) model for positive affect is shown below, and the
+model for sleep quality has the same form.</p>
 <p><span class="math display">
-\mathit{posaff}_{tc} = \beta_{0c} + \varepsilon_{tc}
+\mathit{posaff}_{ij} = \beta_{0j} + \varepsilon_{ij}
 </span></p>
-<p>Each cluster (person) has a unique random intercept (<span class="math inline">\beta_{0c}</span>), which is that person’s latent
-mean across the study period. The level-1 residual (<span class="math inline">\varepsilon_{tc}</span>) is the difference between a
-person’s score on day <span class="math inline">t</span> and their
-latent mean (i.e., <span class="math inline">\varepsilon_{tc} =
-\mathit{posaff}_{tc} - \beta_{0c}</span>).</p>
+<p>Each cluster (person) has a unique random intercept (<span class="math inline">\beta_{0j}</span>), which is that person’s latent
+mean across the study period. The level-1 residual (<span class="math inline">\varepsilon_{ij}</span>) is the difference between a
+person’s score on day <span class="math inline">i</span> and their
+latent mean (i.e., <span class="math inline">\varepsilon_{ij} =
+\mathit{posaff}_{ij} - \beta_{0j}</span>).</p>
 <p>The subscripts identify the level at which each term varies. The
-<span class="math inline">t</span> subscript indexes time (the daily
-measurement occasions at level 1), and the <span class="math inline">c</span> subscript indexes clusters (the persons at
-level 2). Thus, the double subscripts <span class="math inline">tc</span> read as time <span class="math inline">t</span> nested in cluster <span class="math inline">c</span>. Other sources, including Snijders and
-Bosker (2012), use <span class="math inline">i</span> for the level-1
-units and <span class="math inline">j</span> for the level-2 units
-regardless of the design.</p>
-<p>Because the Blimp syntax is closely tied to the level-specific
-equations, it is useful to build parts of the <code>MODEL</code> command
-as we progress through the equations. The syntax for the level-1 model
-is as follows.</p>
-<pre><code>LATENT: person = b0c_posaff b0c_sleep;
-MODEL:
-  level1:
-  posaff ~ intercept@b0c_posaff;
-  sleep ~ intercept@b0c_sleep;</code></pre>
-<p>In this specification, the random intercepts are user-defined level-2
-latent variables (<code>b0c_posaff</code> and <code>b0c_sleep</code>).
-One holds the latent cluster means of the outcome, and the other holds
-the latent cluster means of the predictor. In the <code>LATENT</code>
-command, we add the level-2 identifier (<code>person</code>) to clarify
-that the latent variables vary between persons but not within persons.
-In the <code>MODEL</code> section, the <code>@</code> symbol sets each
-level-1 equation’s intercept equal to that variable’s random intercept
-latent variable (e.g., <code>@b0c_posaff</code>). The Blimp code looks
-exactly like the level-1 equations. The level-1 residuals and their
-variances are estimated automatically.</p>
-<p>Next, each random intercept serves as the outcome in a level-2
+<span class="math inline">i</span> subscript indexes the level-1 units
+(the daily measurement occasions), and the <span class="math inline">j</span> subscript indexes the level-2 units (the
+persons). Thus, the double subscripts <span class="math inline">ij</span> read as observation <span class="math inline">i</span> nested in cluster <span class="math inline">j</span>.</p>
+<p>Each random intercept serves as the outcome in a level-2
 (between-person) equation. The equation for positive affect is shown
 below.</p>
 <p><span class="math display">
-\beta_{0c} = \gamma_{00} + u_{0c}
+\beta_{0j} = \gamma_{00} + u_{0j}
 </span></p>
 <p>The fixed intercept (<span class="math inline">\gamma_{00}</span>) is
 the grand mean (i.e., the mean of the latent person means). The level-2
-residual (<span class="math inline">u_{0c}</span>) is the difference
-between a person’s latent mean and the grand mean (i.e., <span class="math inline">u_{0c} = \beta_{0c} - \gamma_{00}</span>). The
-single <span class="math inline">c</span> subscript indicates level-2
+residual (<span class="math inline">u_{0j}</span>) is the difference
+between a person’s latent mean and the grand mean (i.e., <span class="math inline">u_{0j} = \beta_{0j} - \gamma_{00}</span>). The
+single <span class="math inline">j</span> subscript indicates level-2
 quantities that vary across clusters (persons) but are constant across
 time at level 1.</p>
-<p>The syntax for the level-2 model exactly parallels the level-2
-equation. We omit the level-1 specification here for clarity.</p>
-<pre><code>LATENT: person = b0c_posaff b0c_sleep;
-MODEL:
-  level2:
-  intercept -&gt; b0c_posaff b0c_sleep;</code></pre>
-<p>The arrow is a shortcut that adds the <code>intercept</code> keyword
-to the equation for each latent variable listed on the right. The
-<code>intercept</code> keyword references the grand mean, and the
-level-2 residuals and their variances are estimated automatically.</p>
 <p>The intraclass correlation (ICC) is the proportion of the total
-variation that exists between persons. In Blimp, the ICC is computed as
-an auxiliary parameter that depends on the estimated variances.</p>
+variation that exists between persons.</p>
 <p><span class="math display">
 \mathit{ICC} = \frac{\sigma^2_{u_0}}{\sigma^2_{u_0} +
 \sigma^2_{\varepsilon}}
@@ -3197,52 +3164,53 @@ an auxiliary parameter that depends on the estimated variances.</p>
 </div>
 <div id="rblimp-and-blimp-scripts" class="section level2">
 <h2>rblimp and Blimp Scripts</h2>
-<p>This section gives the complete script for each program.</p>
+<p>This section describes the shortcut syntax and gives the complete
+script for each program.</p>
+<p>The analysis uses the shortcut specification from the previous
+handout, which reports the ICC without a <code>PARAMETERS</code>
+command. Here, one line fits an empty model to both variables. The
+syntax is as follows.</p>
+<pre><code>MODEL: { posaff sleep } ~ intercept;</code></pre>
+<p>The curly braces apply the same regression model (an empty model, in
+this case) to every dependent variable listed inside them, so the line
+is equivalent to a separate <code>~ intercept</code> line for each
+variable. The <code>intercept</code> keyword references the grand mean
+(<span class="math inline">\gamma_{00}</span>). Blimp automatically adds
+random intercepts (<span class="math inline">\beta_{0j}</span>) to the
+model for every level-1 variable whenever the <code>CLUSTERID</code>
+command specifies a cluster-level identifier, so the random intercepts
+do not appear in the syntax. No <code>LATENT</code> command is needed.
+The level-2 and level-1 residuals and their variances are estimated
+automatically.</p>
+<p>The shortcut is used here only to obtain ICCs for several variables.
+The remaining analyses in this handout return to the latent variable
+specification, which is the specification used for the rest of the
+course.</p>
 <p><strong>Important Features of the Script</strong></p>
 <ul>
 <li>The <code>CLUSTERID</code> command identifies <code>person</code> as
 the level-2 identifier variable.</li>
-<li>The <code>LATENT</code> command defines <code>b0c_posaff</code> and
-<code>b0c_sleep</code> as level-2 latent variables that vary between
-persons.</li>
-<li>The model block labels <code>level2:</code> and <code>level1:</code>
-are optional specifications that dictate the order of the summary tables
-on the output. Here, the level-2 model is printed first followed by the
-level-1 model.</li>
-<li>The level-2 and the level-1 regression equations of the
-<code>MODEL</code> command match the equations shown earlier.</li>
-<li>The arrow in the level-2 block adds the <code>intercept</code> to
-the equation for each latent variable listed on the right.</li>
-<li>The double tilde lines correlate the two random intercepts at level
-2 and the two residuals at level 1.</li>
-<li>The <code>PARAMETERS</code> command defines the intraclass
-correlations as auxiliary parameters. The <code>.totalvar</code>
-function gives the model-predicted total variance of an outcome
-variable.</li>
+<li>The curly braces on the <code>MODEL</code> line apply the same empty
+model to every variable listed inside them.</li>
+<li>Blimp automatically adds random intercepts to each model because the
+<code>CLUSTERID</code> command specifies a cluster-level
+identifier.</li>
+<li>No <code>LATENT</code> or <code>PARAMETERS</code> command is needed.
+Blimp reports the ICC in the <code>Proportion Variance Explained</code>
+section of each summary table.</li>
 </ul>
 <p><strong>rblimp Script</strong></p>
 <p>The rblimp script lists each Blimp command as an argument to the
 <code>rblimp()</code> function.</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>model1 <span class="ot">&lt;-</span> <span class="fu">rblimp</span>(</span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="at">data =</span> diary,</span>
-<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="at">clusterid =</span> <span class="st">&#39;person&#39;</span>,</span>
-<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  <span class="at">latent =</span> <span class="st">&#39;person = b0c_posaff b0c_sleep&#39;</span>,</span>
-<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>  <span class="at">model =</span> <span class="st">&#39;</span></span>
-<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="st">    level2:                                               # model block label</span></span>
-<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="st">    intercept -&gt; b0c_posaff b0c_sleep;                    # grand means</span></span>
-<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="st">    b0c_posaff ~~ b0c_sleep;                              # random intercept correlations</span></span>
-<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="st">    level1:                                               # model block label</span></span>
-<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="st">    posaff ~ intercept@b0c_posaff;                        # level-1 model</span></span>
-<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="st">    sleep ~ intercept@b0c_sleep;                          # level-1 model</span></span>
-<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="st">    posaff ~~ sleep;                                      # within-cluster correlations&#39;</span>,</span>
-<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a>  <span class="at">parameters =</span> <span class="st">&#39;</span></span>
-<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="st">    icc_posaff = b0c_posaff.totalvar / (b0c_posaff.totalvar + posaff.totalvar);</span></span>
-<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a><span class="st">    icc_sleep = b0c_sleep.totalvar / (b0c_sleep.totalvar + sleep.totalvar);&#39;</span>,</span>
-<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">90291</span>,</span>
-<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a>  <span class="at">burn =</span> <span class="dv">10000</span>,</span>
-<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a>  <span class="at">iter =</span> <span class="dv">10000</span>)</span>
-<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a></span>
-<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a><span class="fu">output</span>(model1)</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>model1 <span class="ot">&lt;-</span> <span class="fu">rblimp</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>  <span class="at">data =</span> diary,</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>  <span class="at">clusterid =</span> <span class="st">&#39;person&#39;</span>,</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>  <span class="at">model =</span> <span class="st">&#39;{ posaff sleep } ~ intercept&#39;</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">90291</span>,</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>  <span class="at">burn =</span> <span class="dv">10000</span>,</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>  <span class="at">iter =</span> <span class="dv">10000</span>)</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="fu">output</span>(model1)</span></code></pre></div>
 <p><strong>Blimp Script</strong></p>
 <p>The Blimp script uses identical commands. It reads
 <code>diary.csv</code> from the folder that contains the script.</p>
@@ -3250,178 +3218,16 @@ variable.</li>
 # VARIABLES: person day pain sleep posaff female painaccept catastrophize stress;
 MISSING: NA;                                              # missing value code
 CLUSTERID: person;                                        # cluster-level identifier
-LATENT: person = b0c_posaff b0c_sleep;                    # define latent variables
-MODEL:
-  level2:                                                 # model block label
-  intercept -&gt; b0c_posaff b0c_sleep;                      # grand means
-  b0c_posaff ~~ b0c_sleep;                                # random intercept correlations
-  level1:                                                 # model block label
-  posaff ~ intercept@b0c_posaff;                          # level-1 model
-  sleep ~ intercept@b0c_sleep;                            # level-1 model
-  posaff ~~ sleep;                                        # within-cluster correlations
-PARAMETERS:
-  icc_posaff = b0c_posaff.totalvar / (b0c_posaff.totalvar + posaff.totalvar);
-  icc_sleep = b0c_sleep.totalvar / (b0c_sleep.totalvar + sleep.totalvar);
+MODEL: { posaff sleep } ~ intercept;                      # empty model for each variable
 SEED: 90291;                                              # random number seed
 BURN: 10000;                                              # warm-up iterations
 ITER: 10000;                                              # analysis iterations</code></pre>
 </div>
 <div id="output" class="section level2">
 <h2>Output</h2>
-<p><strong>Convergence</strong></p>
-<p>The potential scale reduction factor (PSRF), also called Rhat,
-appears near the top of the output. It assesses whether the MCMC warm-up
-period is long enough for the algorithm to converge, which occurs when
-independent chains produce similar parameter estimates. Smaller values
-closer to the theoretical minimum of 1 are better. Values below 1.05
-(Asparouhov &amp; Muthén, 2010) or 1.10 (Gelman et al., 2014) are
-generally considered adequate. The table reports the highest (worst)
-value across all parameters at 20 intervals during burn-in, and that
-value should fall below the threshold by the final row. If it does not,
-increase the burn-in iterations. The final value here is 1.001, so the
-burn-in period is long enough.</p>
-<pre><code>BURN-IN POTENTIAL SCALE REDUCTION (PSR) OUTPUT:
-
-  NOTE: Rank-normalized Rhat (Vehtari et al., 2021) is being used.
-        This applies rank normalization and chain folding for robust
-        convergence detection across all chains.
-
-  Comparing iterations across 4 chains     Highest Rhat   Parameter #  
-                          251 to 500             1.010            13  
-                          501 to 1000            1.004             6  
-                          751 to 1500            1.003             7  
-                         1001 to 2000            1.005             7  
-                         1251 to 2500            1.002             7  
-                         1501 to 3000            1.002             2  
-                         1751 to 3500            1.001             2  
-                         2001 to 4000            1.002             2  
-                         2251 to 4500            1.001            25  
-                         2501 to 5000            1.001            24  
-                         2751 to 5500            1.001            24  
-                         3001 to 6000            1.000             6  
-                         3251 to 6500            1.001             7  
-                         3501 to 7000            1.001            26  
-                         3751 to 7500            1.000             2  
-                         4001 to 8000            1.001             2  
-                         4251 to 8500            1.001             2  
-                         4501 to 9000            1.001             2  
-                         4751 to 9500            1.001             2  
-                         5001 to 10000           1.001             2  </code></pre>
-<p><strong>Data Information</strong></p>
-<p>The <code>DATA INFORMATION</code> table from a multilevel analysis
-displays the total number of level-1 records and level-2 units, along
-with the missing data rates and patterns.</p>
-<pre><code>DATA INFORMATION:
-
-  Level-2 identifier:       person
-  Sample Size:              2640
-  Level-2 Clusters:         131
-  Missing Data Info:
-
-                      Pattern #:       1     2     3
-                          miss % --------------------
-                    sleep =  7.6       -     -     M  
-                   posaff =  7.6       -     M     -  
-                                 --------------------
-                                 %  84.8   7.6   7.6</code></pre>
-<p><strong>Imputed Data Summaries</strong></p>
-<p>The <code>IMPUTED DATA SUMMARIES</code> section is the next place to
-look because it reports descriptive statistics for every manifest and
-latent variable in the model, averaged across MCMC iterations. The
-summaries describe the raw variables in their native metrics.</p>
-<pre><code>IMPUTED DATA SUMMARIES:
-
-  NOTE: Imputed data summaries are averaged across 10000 data sets.
-
-
-Variables                              Mean     StdDev        25%        50%        75%        Min        Max 
-                                ------------------------------------------------------------------------------
-
-  b0c_posaff                          5.418      1.372      4.500      5.427      6.380      2.160      8.909 
-  b0c_sleep                           5.415      1.369      4.467      5.427      6.387      2.329      8.892 
-  posaff                              5.436      1.845      4.250      5.500      6.750     -0.157     10.377 
-  sleep                               5.456      2.190      4.000      6.000      7.000     -0.771     11.451 
-
-                                ------------------------------------------------------------------------------</code></pre>
-<p>As always, the descriptive summaries orient us to the variable
-metrics. The <code>sleep</code> variable is measured on a 0-to-9 rating
-scale, and <code>posaff</code> is the mean of four questionnaire items
-rated on the same scale. It is important to highlight that the table
-also summarizes the random intercept latent variables.</p>
 <p><strong>Parameter Summary Tables</strong></p>
-<p>The <code>OUTCOME MODEL ESTIMATES</code> section contains a summary
-table for each regression model (i.e., each variable to the left of a
-tilde). Each table contains raw and standardized coefficients, variances
-and standard deviations, and variance explained effect sizes. The
-Estimate column gives the point estimates (posterior median), the StdDev
-column displays “Bayesian standard errors” (posterior standard
-deviations), and the 2.5% and 97.5% columns display 95% credible
-intervals. The ChiSq and PValue columns are frequentist significance
-tests (Wald chi-square values), and the N_Eff column is the effective
-sample size diagnostic.</p>
-<p>The effective sample size gauges whether the summaries from the
-post-warm-up iterations have enough precision. It is the number of
-independent draws that the autocorrelated MCMC chain is worth. Values
-above 100 are generally adequate (Gelman et al., 2014, p. 287). An
-inadequate PSR or N_Eff value means that more iterations are needed. The
-smallest N_Eff value across all parameters here is 4406, which is well
-above 100.</p>
-<p><strong>Level-2 Models for the Random Intercepts</strong></p>
-<p>The <code>Latent Variable</code> tables summarize the level-2
-equations.</p>
-<pre><code>OUTCOME MODEL ESTIMATES:
-
-Latent Variable:   b0c_posaff 
-
-Parameters                         Estimate     StdDev       2.5%      97.5%      ChiSq     PValue      N_Eff 
-                                ------------------------------------------------------------------------------
-Variances:                      
-  Residual Var.                       1.952      0.266      1.516      2.557        ---        ---   8691.058 
-
-Coefficients:                   
-  Intercept                           5.419      0.125      5.172      5.663   1875.276      0.000   4839.392 
-
-Standard Deviations:            
-  Residual SD                         1.397      0.094      1.231      1.599        ---        ---   8660.701 
-
-Proportion Variance Explained   
-  by Coefficients                     0.000      0.000      0.000      0.000        ---        ---        --- 
-  by Residual Variation               1.000      0.000      1.000      1.000        ---        ---        --- 
-
-                                ------------------------------------------------------------------------------</code></pre>
-<pre><code>OUTCOME MODEL ESTIMATES:
-
-Latent Variable:   b0c_sleep  
-
-Parameters                         Estimate     StdDev       2.5%      97.5%      ChiSq     PValue      N_Eff 
-                                ------------------------------------------------------------------------------
-Variances:                      
-  Residual Var.                       1.946      0.279      1.492      2.578        ---        ---   6947.092 
-
-Coefficients:                   
-  Intercept                           5.417      0.128      5.163      5.663   1793.515      0.000   4405.776 
-
-Standard Deviations:            
-  Residual SD                         1.395      0.099      1.222      1.606        ---        ---   6951.844 
-
-Proportion Variance Explained   
-  by Coefficients                     0.000      0.000      0.000      0.000        ---        ---        --- 
-  by Residual Variation               1.000      0.000      1.000      1.000        ---        ---        --- 
-
-                                ------------------------------------------------------------------------------</code></pre>
-<p>The <code>Intercept</code> row is the grand mean (<span class="math inline">\gamma_{00}</span>), which is the mean of the latent
-person means. The <code>Residual SD</code> row is the standard deviation
-of the level-2 residuals (<span class="math inline">\sigma_{u_0}</span>), and the
-<code>Residual Var.</code> row is its square (<span class="math inline">\sigma^2_{u_0}</span>). The
-<code>by Coefficients</code> row of
-<code>Proportion Variance Explained</code> is a level-2 <span class="math inline">R^2</span> statistic. It is not the proportion of
-the total variation in each variable. Instead, it is the proportion of
-the level-2 (between-person) variation in the random intercepts that the
-level-2 predictors explain. It is 0 because there are no predictors at
-level 2.</p>
-<p><strong>Level-1 Models</strong></p>
-<p>The <code>Outcome Variable</code> tables summarize the level-1
-equations.</p>
+<p>With the shortcut specification, each <code>Outcome Variable</code>
+table holds the level-2 and the level-1 estimates for one variable.</p>
 <pre><code>OUTCOME MODEL ESTIMATES:
 
 Outcome Variable:  posaff     
@@ -3429,17 +3235,20 @@ Outcome Variable:  posaff
 Parameters                         Estimate     StdDev       2.5%      97.5%      ChiSq     PValue      N_Eff 
                                 ------------------------------------------------------------------------------
 Variances:                      
-  Residual Var.                       1.538      0.046      1.450      1.633        ---        ---   7676.790 
+  L2 : Var(Intercept)                 1.915      0.256      1.494      2.490        ---        ---   8446.049 
+  Residual Var.                       1.537      0.045      1.452      1.629        ---        ---   7651.899 
 
 Coefficients:                   
-  b0c_posaff                        @ 1.000        ---        ---        ---        ---        ---        --- 
+  Intercept                           5.420      0.117      5.204      5.658   2162.280      0.000    248.018 
 
 Standard Deviations:            
-  Residual SD                         1.240      0.018      1.204      1.278        ---        ---   7675.286 
+  L2 : SD(Intercept)                  1.384      0.091      1.222      1.578        ---        ---   8433.904 
+  Residual SD                         1.240      0.018      1.205      1.276        ---        ---   7646.364 
 
 Proportion Variance Explained   
   by Coefficients                     0.000      0.000      0.000      0.000        ---        ---        --- 
-  by Residual Variation               1.000      0.000      1.000      1.000        ---        ---        --- 
+  by Level-2 Random Intercepts        0.555      0.033      0.492      0.620        ---        ---   8351.388 
+  by Level-1 Residual Variation       0.445      0.033      0.380      0.508        ---        ---   8351.388 
 
                                 ------------------------------------------------------------------------------</code></pre>
 <pre><code>OUTCOME MODEL ESTIMATES:
@@ -3449,38 +3258,36 @@ Outcome Variable:  sleep
 Parameters                         Estimate     StdDev       2.5%      97.5%      ChiSq     PValue      N_Eff 
                                 ------------------------------------------------------------------------------
 Variances:                      
-  Residual Var.                       2.994      0.088      2.826      3.174        ---        ---   7475.686 
+  L2 : Var(Intercept)                 1.921      0.275      1.478      2.550        ---        ---   6241.818 
+  Residual Var.                       2.989      0.089      2.822      3.169        ---        ---   7375.541 
 
 Coefficients:                   
-  b0c_sleep                         @ 1.000        ---        ---        ---        ---        ---        --- 
+  Intercept                           5.410      0.129      5.159      5.678   1748.732      0.000    306.303 
 
 Standard Deviations:            
-  Residual SD                         1.730      0.025      1.681      1.781        ---        ---   7476.633 
+  L2 : SD(Intercept)                  1.386      0.097      1.216      1.597        ---        ---   6213.077 
+  Residual SD                         1.729      0.026      1.680      1.780        ---        ---   7376.719 
 
 Proportion Variance Explained   
   by Coefficients                     0.000      0.000      0.000      0.000        ---        ---        --- 
-  by Residual Variation               1.000      0.000      1.000      1.000        ---        ---        --- 
+  by Level-2 Random Intercepts        0.391      0.034      0.329      0.462        ---        ---   6064.243 
+  by Level-1 Residual Variation       0.609      0.034      0.538      0.671        ---        ---   6064.243 
 
                                 ------------------------------------------------------------------------------</code></pre>
-<p>The <code>Residual SD</code> row is the standard deviation of the
-level-1 residuals (<span class="math inline">\sigma_{\varepsilon}</span>), and the
+<p>The <code>Intercept</code> row is the grand mean (<span class="math inline">\gamma_{00}</span>), which is the mean of the latent
+person means. The <code>L2 : SD(Intercept)</code> row is the standard
+deviation of the level-2 residuals (<span class="math inline">\sigma_{u_0}</span>), and the
+<code>L2 : Var(Intercept)</code> row is its square (<span class="math inline">\sigma^2_{u_0}</span>). The <code>Residual SD</code>
+row is the standard deviation of the level-1 residuals (<span class="math inline">\sigma_{\varepsilon}</span>), and the
 <code>Residual Var.</code> row is its square (<span class="math inline">\sigma^2_{\varepsilon}</span>).</p>
 <p><strong>Intraclass Correlations</strong></p>
-<p>The <code>GENERATED PARAMETERS</code> section reports the intraclass
-correlations that the <code>PARAMETERS</code> command defined.</p>
-<pre><code>GENERATED PARAMETERS:
-
-  Summaries based on 10000 iterations using 4 chains.
-  NOTE: Estimate column based on posterior median.
-
-
-Parameters                         Estimate     StdDev       2.5%      97.5%      ChiSq     PValue      N_Eff 
-                                ------------------------------------------------------------------------------
-
-  icc_posaff                          0.559      0.034      0.495      0.626    277.119      0.000   8550.233 
-  icc_sleep                           0.394      0.034      0.331      0.464    132.276      0.000   6797.380 
-
-                                ------------------------------------------------------------------------------</code></pre>
+<p>With the shortcut specification, the rows of
+<code>Proportion Variance Explained</code> partition the total variation
+in each variable. The <code>by Level-2 Random Intercepts</code> row is
+the intraclass correlation, and the
+<code>by Level-1 Residual Variation</code> row is the remaining
+within-person proportion. The <code>by Coefficients</code> row is 0
+because the empty model has no predictors.</p>
 <p>Both variables have substantial variation at level 2 (ICC = .56 for
 positive affect and ICC = .39 for sleep). Two distinct associations are
 estimable. Each person’s latent sleep mean can predict their latent
@@ -3494,61 +3301,61 @@ mean can predict daily affect (level 1).</p>
 person’s latent sleep mean relate to their daily positive affect. This
 reflects within-person sleep differences that do not depend on one’s
 average sleep. Person-level mean differences in sleep are unmodeled.</p>
-<div id="the-model-and-blimp-syntax-1" class="section level2">
+<div id="the-model-and-blimp-syntax" class="section level2">
 <h2>The Model and Blimp Syntax</h2>
 <p>Disaggregation centers each daily sleep score around the person’s
 latent sleep mean.</p>
 <p><span class="math display">
-\mathit{sleep}^{b}_{c} = \mu_{c(\mathit{sleep})}
+\mathit{sleep}^{b}_{j} = \mu_{j(\mathit{sleep})}
 </span></p>
 <p><span class="math display">
-\mathit{sleep}^{w}_{tc} = \mathit{sleep}_{tc} - \mu_{c(\mathit{sleep})}
+\mathit{sleep}^{w}_{ij} = \mathit{sleep}_{ij} - \mu_{j(\mathit{sleep})}
 </span></p>
-<p>The within-cluster variable (<span class="math inline">\mathit{sleep}^{w}_{tc}</span>) contains only
-intraindividual (level-1) variation. The between-cluster variable (<span class="math inline">\mathit{sleep}^{b}_{c}</span>) is the predictor’s
+<p>The within-cluster variable (<span class="math inline">\mathit{sleep}^{w}_{ij}</span>) contains only
+intraindividual (level-1) variation. The between-cluster variable (<span class="math inline">\mathit{sleep}^{b}_{j}</span>) is the predictor’s
 latent cluster mean, which reflects only person (level-2) mean
 differences.</p>
 <p>The model has two sets of latent cluster means. The random intercepts
-(<span class="math inline">\beta_{0c}</span>) are the latent cluster
-means of the outcome (positive affect). The latent sleep means (<span class="math inline">\mathit{sleep}^{b}_{c}</span>) are the latent
+(<span class="math inline">\beta_{0j}</span>) are the latent cluster
+means of the outcome (positive affect). The latent sleep means (<span class="math inline">\mathit{sleep}^{b}_{j}</span>) are the latent
 cluster means of the predictor.</p>
 <p>The level-1 (within-person; daily) model is shown below.</p>
 <p><span class="math display">
-\mathit{posaff}_{tc} = \beta_{0c} + \beta_{1}(\mathit{sleep}^{w}_{tc}) +
-\varepsilon_{tc}
+\mathit{posaff}_{ij} = \beta_{0j} + \beta_{1}(\mathit{sleep}^{w}_{ij}) +
+\varepsilon_{ij}
 </span></p>
-<p>Affect observation <span class="math inline">t</span> for person
-<span class="math inline">c</span> is the sum of the person’s latent
-affect mean (<span class="math inline">\beta_{0c}</span>), a fixed
+<p>Affect observation <span class="math inline">i</span> for person
+<span class="math inline">j</span> is the sum of the person’s latent
+affect mean (<span class="math inline">\beta_{0j}</span>), a fixed
 effect due to within-person sleep variation (<span class="math inline">\beta_{1}</span>), and a within-person residual
-(<span class="math inline">\varepsilon_{tc}</span>). The slope (<span class="math inline">\beta_{1}</span>) is a level-1 (within-person) slope
+(<span class="math inline">\varepsilon_{ij}</span>). The slope (<span class="math inline">\beta_{1}</span>) is a level-1 (within-person) slope
 describing how daily affect relates to day-to-day deviations from a
 person’s own latent sleep mean. The residual is the difference between
-an affect observation and its predicted value (i.e., <span class="math inline">\varepsilon_{tc} = \mathit{posaff}_{tc} -
-[\beta_{0c} + \beta_{1}(\mathit{sleep}^{w}_{tc})]</span>). The model
+an affect observation and its predicted value (i.e., <span class="math inline">\varepsilon_{ij} = \mathit{posaff}_{ij} -
+[\beta_{0j} + \beta_{1}(\mathit{sleep}^{w}_{ij})]</span>). The model
 assumes that the residuals are normal with constant variation across all
 days (level-1 units) and persons (level-2 units).</p>
 <p>In regression, the intercept is the expected outcome score when the
 predictor equals zero. Mean centering a predictor defines the intercept
 as the dependent variable’s mean. Centering within cluster (CWC) centers
-the predictor within each cluster, so each <span class="math inline">\beta_{0c}</span> is the outcome’s latent mean for
-cluster <span class="math inline">c</span>.</p>
+the predictor within each cluster, so each <span class="math inline">\beta_{0j}</span> is the outcome’s latent mean for
+cluster <span class="math inline">j</span>.</p>
 <p>Because the Blimp syntax is closely tied to the level-specific
 equations, it is useful to build parts of the <code>MODEL</code> command
 as we progress through the equations. The syntax for the level-1 model
 is as follows.</p>
-<pre><code>LATENT: person = b0c;
+<pre><code>LATENT: person = b0j;
 CENTER: groupmean = sleep;
 MODEL:
   level1:
-  posaff ~ intercept@b0c sleep;</code></pre>
+  posaff ~ intercept@b0j sleep;</code></pre>
 <p>In this specification, the random intercept is a user-defined level-2
-latent variable (<code>b0c</code>). In the <code>LATENT</code> command,
+latent variable (<code>b0j</code>). In the <code>LATENT</code> command,
 we add the level-2 identifier (<code>person</code>) to clarify that
-<code>b0c</code> varies between persons but not within persons. In the
+<code>b0j</code> varies between persons but not within persons. In the
 <code>MODEL</code> section, the <code>@</code> symbol sets the level-1
 equation’s intercept equal to the random intercept latent variable
-(i.e., <code>@b0c</code>), and listing <code>sleep</code> adds the
+(i.e., <code>@b0j</code>), and listing <code>sleep</code> adds the
 level-1 (within-person) predictor and its fixed slope. The
 <code>groupmean</code> keyword on the <code>CENTER</code> command
 applies CWC, centering the daily sleep scores at each person’s latent
@@ -3557,22 +3364,22 @@ level-1 residual and its variance are estimated automatically.</p>
 <p>Next, the random intercept serves as the outcome in the level-2
 (between-person) equation below.</p>
 <p><span class="math display">
-\beta_{0c} = \gamma_{00} + u_{0c}
+\beta_{0j} = \gamma_{00} + u_{0j}
 </span></p>
-<p>The latent affect mean for person <span class="math inline">c</span>
-(<span class="math inline">\beta_{0c}</span>) is the sum of the grand
+<p>The latent affect mean for person <span class="math inline">j</span>
+(<span class="math inline">\beta_{0j}</span>) is the sum of the grand
 mean (<span class="math inline">\gamma_{00}</span>) and a between-person
-residual (<span class="math inline">u_{0c}</span>). The grand mean is
+residual (<span class="math inline">u_{0j}</span>). The grand mean is
 the mean of the latent person means. The residual is the difference
-between a person’s latent affect mean and the grand mean (i.e., <span class="math inline">u_{0c} = \beta_{0c} - \gamma_{00}</span>). The
+between a person’s latent affect mean and the grand mean (i.e., <span class="math inline">u_{0j} = \beta_{0j} - \gamma_{00}</span>). The
 random intercept residuals are normal with constant variation across
 persons (level-2 units).</p>
 <p>The syntax for the level-2 model exactly parallels the level-2
 equation. We omit the level-1 specification here for clarity.</p>
-<pre><code>LATENT: person = b0c;
+<pre><code>LATENT: person = b0j;
 MODEL:
   level2:
-  b0c ~ intercept;</code></pre>
+  b0j ~ intercept;</code></pre>
 <p>The <code>intercept</code> keyword references the grand mean, and the
 level-2 residual and its variance are estimated automatically.</p>
 <p>The table below places each equation next to its line of syntax.</p>
@@ -3594,17 +3401,17 @@ level-2 residual and its variance are estimated automatically.</p>
 <tbody>
 <tr class="odd">
 <td align="left">Level 1</td>
-<td align="left"><span class="math inline">\mathit{posaff}_{tc} =
-\beta_{0c} + \beta_{1}(\mathit{sleep}^{w}_{tc}) +
-\varepsilon_{tc}</span></td>
-<td align="left"><code>posaff ~ intercept@b0c sleep</code></td>
+<td align="left"><span class="math inline">\mathit{posaff}_{ij} =
+\beta_{0j} + \beta_{1}(\mathit{sleep}^{w}_{ij}) +
+\varepsilon_{ij}</span></td>
+<td align="left"><code>posaff ~ intercept@b0j sleep</code></td>
 <td align="left"><span class="math inline">\sigma^2_{\varepsilon}</span></td>
 </tr>
 <tr class="even">
 <td align="left">Level 2</td>
-<td align="left"><span class="math inline">\beta_{0c} = \gamma_{00} +
-u_{0c}</span></td>
-<td align="left"><code>b0c ~ intercept</code></td>
+<td align="left"><span class="math inline">\beta_{0j} = \gamma_{00} +
+u_{0j}</span></td>
+<td align="left"><code>b0j ~ intercept</code></td>
 <td align="left"><span class="math inline">\sigma^2_{u_0}</span></td>
 </tr>
 </tbody>
@@ -3617,7 +3424,7 @@ u_{0c}</span></td>
 <ul>
 <li>The <code>CLUSTERID</code> command identifies <code>person</code> as
 the level-2 identifier variable.</li>
-<li>The <code>LATENT</code> command defines <code>b0c</code> as a
+<li>The <code>LATENT</code> command defines <code>b0j</code> as a
 level-2 latent variable that varies between persons.</li>
 <li>The model block labels <code>level2:</code> and <code>level1:</code>
 are optional specifications that dictate the order of the summary tables
@@ -3631,21 +3438,21 @@ scores at each person’s latent sleep mean.</li>
 <p><strong>rblimp Script</strong></p>
 <p>The rblimp script lists each Blimp command as an argument to the
 <code>rblimp()</code> function.</p>
-<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>model2 <span class="ot">&lt;-</span> <span class="fu">rblimp</span>(</span>
-<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>  <span class="at">data =</span> diary,</span>
-<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a>  <span class="at">clusterid =</span> <span class="st">&#39;person&#39;</span>,</span>
-<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a>  <span class="at">latent =</span> <span class="st">&#39;person = b0c&#39;</span>,</span>
-<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a>  <span class="at">center =</span> <span class="st">&#39;groupmean = sleep&#39;</span>,</span>
-<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a>  <span class="at">model =</span> <span class="st">&#39;</span></span>
-<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a><span class="st">    level2:                                               # model block label</span></span>
-<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a><span class="st">    b0c ~ intercept;                                      # level-2 model: random intercept</span></span>
-<span id="cb17-9"><a href="#cb17-9" tabindex="-1"></a><span class="st">    level1:                                               # model block label</span></span>
-<span id="cb17-10"><a href="#cb17-10" tabindex="-1"></a><span class="st">    posaff ~ intercept@b0c sleep;                         # level-1 model&#39;</span>,</span>
-<span id="cb17-11"><a href="#cb17-11" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">90291</span>,</span>
-<span id="cb17-12"><a href="#cb17-12" tabindex="-1"></a>  <span class="at">burn =</span> <span class="dv">10000</span>,</span>
-<span id="cb17-13"><a href="#cb17-13" tabindex="-1"></a>  <span class="at">iter =</span> <span class="dv">10000</span>)</span>
-<span id="cb17-14"><a href="#cb17-14" tabindex="-1"></a></span>
-<span id="cb17-15"><a href="#cb17-15" tabindex="-1"></a><span class="fu">output</span>(model2)</span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>model2 <span class="ot">&lt;-</span> <span class="fu">rblimp</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>  <span class="at">data =</span> diary,</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>  <span class="at">clusterid =</span> <span class="st">&#39;person&#39;</span>,</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>  <span class="at">latent =</span> <span class="st">&#39;person = b0j&#39;</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>  <span class="at">center =</span> <span class="st">&#39;groupmean = sleep&#39;</span>,</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>  <span class="at">model =</span> <span class="st">&#39;</span></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="st">    level2:                                               # model block label</span></span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a><span class="st">    b0j ~ intercept;                                      # level-2 model: random intercept</span></span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a><span class="st">    level1:                                               # model block label</span></span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a><span class="st">    posaff ~ intercept@b0j sleep;                         # level-1 model&#39;</span>,</span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">90291</span>,</span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a>  <span class="at">burn =</span> <span class="dv">10000</span>,</span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a>  <span class="at">iter =</span> <span class="dv">10000</span>)</span>
+<span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a></span>
+<span id="cb10-15"><a href="#cb10-15" tabindex="-1"></a><span class="fu">output</span>(model2)</span></code></pre></div>
 <p><strong>Blimp Script</strong></p>
 <p>The Blimp script uses identical commands. It reads
 <code>diary.csv</code> from the folder that contains the script.</p>
@@ -3653,14 +3460,14 @@ scores at each person’s latent sleep mean.</li>
 # VARIABLES: person day pain sleep posaff female painaccept catastrophize stress;
 MISSING: NA;                                              # missing value code
 CLUSTERID: person;                                        # cluster-level identifier
-LATENT: person = b0c;                                     # define latent variables
+LATENT: person = b0j;                                     # define latent variables
 CENTER:
   groupmean = sleep;
 MODEL:
   level2:                                                 # model block label
-  b0c ~ intercept;                                        # level-2 model: random intercept
+  b0j ~ intercept;                                        # level-2 model: random intercept
   level1:                                                 # model block label
-  posaff ~ intercept@b0c sleep;                           # level-1 model
+  posaff ~ intercept@b0j sleep;                           # level-1 model
 SEED: 90291;                                              # random number seed
 BURN: 10000;                                              # warm-up iterations
 ITER: 10000;                                              # analysis iterations</code></pre>
@@ -3730,18 +3537,18 @@ reports the daily scores as they appear in the data.</p>
 Variables                              Mean     StdDev        25%        50%        75%        Min        Max 
                                 ------------------------------------------------------------------------------
 
-  b0c                                 5.422      1.367      4.511      5.438      6.381      2.145      8.852 
+  b0j                                 5.422      1.367      4.511      5.438      6.381      2.145      8.852 
   posaff                              5.436      1.844      4.250      5.500      6.750     -0.153     10.338 
   sleep                               5.455      2.190      4.000      6.000      7.000     -0.798     11.373 
 
                                 ------------------------------------------------------------------------------</code></pre>
 <p><strong>Level-2 Model for the Random Intercepts</strong></p>
-<p>The <code>Latent Variable: b0c</code> table summarizes the level-2
+<p>The <code>Latent Variable: b0j</code> table summarizes the level-2
 equation, where the outcome’s latent cluster means (the random
 intercepts) are the dependent variable.</p>
 <pre><code>OUTCOME MODEL ESTIMATES:
 
-Latent Variable:   b0c        
+Latent Variable:   b0j        
 
 Parameters                         Estimate     StdDev       2.5%      97.5%      ChiSq     PValue      N_Eff 
                                 ------------------------------------------------------------------------------
@@ -3765,10 +3572,10 @@ because the level-1 daily sleep scores are group mean centered at each
 person’s latent sleep mean.</p>
 <p>The <code>Residual SD</code> row is the standard deviation of the
 level-2 residuals (<span class="math inline">\sigma_{u_0}</span>). The
-estimate of 1.38 is the average distance between the level-2 latent
-affect means and the grand mean. The <code>Residual Var.</code> row is
-its square (<span class="math inline">\sigma^2_{u_0}</span> = 1.91), the
-average squared distance.</p>
+estimate of 1.38 is the average size of these residuals, so a typical
+person’s latent affect mean is 1.38 points from the grand mean. The
+<code>Residual Var.</code> row is its square (<span class="math inline">\sigma^2_{u_0}</span> = 1.91), the average squared
+residual.</p>
 <p>The <code>by Coefficients</code> row of
 <code>Proportion Variance Explained</code> is a level-2 <span class="math inline">R^2</span> statistic. It is not the proportion of
 the total variation in positive affect. Instead, it is the proportion of
@@ -3791,7 +3598,7 @@ Variances:
   Residual Var.                       1.530      0.045      1.443      1.621        ---        ---   7551.590 
 
 Coefficients:                   
-  b0c                               @ 1.000        ---        ---        ---        ---        ---        --- 
+  b0j                               @ 1.000        ---        ---        ---        ---        ---        --- 
   sleep                               0.050      0.016      0.019      0.081     10.154      0.001   4891.344 
 
 Standard Deviations:            
@@ -3805,7 +3612,7 @@ Proportion Variance Explained
   by Residual Variation               0.995      0.003      0.987      0.999        ---        ---   4870.253 
 
                                 ------------------------------------------------------------------------------</code></pre>
-<p>The <code>b0c</code> row shows a coefficient fixed at 1, which
+<p>The <code>b0j</code> row shows a coefficient fixed at 1, which
 reflects that each person’s random intercept enters that person’s daily
 scores directly.</p>
 <p>The <code>sleep</code> row is the within-person slope (<span class="math inline">\beta_{1}</span>). It is a level-1 (within-person)
@@ -3814,10 +3621,10 @@ estimate of 0.05 is the expected affect difference between two daily
 sleep scores from the same person that differ by one point.</p>
 <p>The <code>Residual SD</code> row is the standard deviation of the
 level-1 residuals (<span class="math inline">\sigma_{\varepsilon}</span>). The estimate of 1.24
-is the average distance between the level-1 affect observations and
-their predicted values. The <code>Residual Var.</code> row is its square
-(<span class="math inline">\sigma^2_{\varepsilon}</span> = 1.53), the
-average squared distance.</p>
+is the average size of these residuals, so a typical daily score is 1.24
+points from the person’s predicted value. The <code>Residual Var.</code>
+row is its square (<span class="math inline">\sigma^2_{\varepsilon}</span> = 1.53), the average
+squared residual.</p>
 <p>The <code>by Coefficients</code> row of
 <code>Proportion Variance Explained</code> is a level-1 <span class="math inline">R^2</span> statistic. It is not the proportion of
 the total variation in positive affect. Instead, it is the proportion of
@@ -3826,73 +3633,92 @@ explain. The estimate of .01 is the proportion of within-cluster
 variance explained by the within-cluster predictor.</p>
 </div>
 </div>
-<div id="between-cluster-predictor" class="section level1">
-<h1>Between-Cluster Predictor</h1>
-<p>The between-cluster association captures how a person’s latent sleep
-mean relates to their latent affect mean. This reflects stable
-between-person differences rather than day-to-day fluctuations.
-Within-person sleep fluctuations are unmodeled.</p>
-<div id="the-model-and-blimp-syntax-2" class="section level2">
+<div id="within--and-between-cluster-predictors" class="section level1">
+<h1>Within- and Between-Cluster Predictors</h1>
+<p>The within-cluster association captures how deviations from a
+person’s latent sleep mean relate to their daily positive affect. The
+between-cluster association captures how a person’s latent sleep mean
+relates to their latent affect mean.</p>
+<div id="the-model-and-blimp-syntax-1" class="section level2">
 <h2>The Model and Blimp Syntax</h2>
+<p>Disaggregation centers each daily sleep score around the person’s
+latent sleep mean.</p>
+<p><span class="math display">
+\mathit{sleep}^{b}_{j} = \mu_{j(\mathit{sleep})}
+</span></p>
+<p><span class="math display">
+\mathit{sleep}^{w}_{ij} = \mathit{sleep}_{ij} - \mu_{j(\mathit{sleep})}
+</span></p>
+<p>The within-cluster variable (<span class="math inline">\mathit{sleep}^{w}_{ij}</span>) contains only
+intraindividual (level-1) variation. The between-cluster variable (<span class="math inline">\mathit{sleep}^{b}_{j}</span>) is the predictor’s
+latent cluster mean, which reflects only person (level-2) mean
+differences.</p>
 <p>The model has two sets of latent cluster means. The random intercepts
-(<span class="math inline">\beta_{0c}</span>) are the latent cluster
-means of the outcome (positive affect). The latent sleep means (<span class="math inline">\mathit{sleep}^{b}_{c}</span>) are the latent
+(<span class="math inline">\beta_{0j}</span>) are the latent cluster
+means of the outcome (positive affect). The latent sleep means (<span class="math inline">\mathit{sleep}^{b}_{j}</span>) are the latent
 cluster means of the predictor.</p>
 <p>The level-1 (within-person; daily) model is shown below.</p>
 <p><span class="math display">
-\mathit{posaff}_{tc} = \beta_{0c} + \varepsilon_{tc}
+\mathit{posaff}_{ij} = \beta_{0j} + \beta_{1}(\mathit{sleep}^{w}_{ij}) +
+\varepsilon_{ij}
 </span></p>
-<p>Affect observation <span class="math inline">t</span> for person
-<span class="math inline">c</span> is the sum of the person’s latent
-affect mean (<span class="math inline">\beta_{0c}</span>) and a
-within-person residual (<span class="math inline">\varepsilon_{tc}</span>). The residual is the
-difference between an affect observation and the person’s latent affect
-mean (i.e., <span class="math inline">\varepsilon_{tc} =
-\mathit{posaff}_{tc} - \beta_{0c}</span>). The model assumes that the
-residuals are normal with constant variation across all days (level-1
-units) and persons (level-2 units).</p>
+<p>Affect observation <span class="math inline">i</span> for person
+<span class="math inline">j</span> is the sum of the person’s latent
+affect mean (<span class="math inline">\beta_{0j}</span>), a fixed
+effect due to within-person sleep variation (<span class="math inline">\beta_{1}</span>), and a within-person residual
+(<span class="math inline">\varepsilon_{ij}</span>). The slope (<span class="math inline">\beta_{1}</span>) is a level-1 (within-person) slope
+describing how daily affect relates to day-to-day deviations from a
+person’s own latent sleep mean. The residual is the difference between
+an affect observation and its predicted value (i.e., <span class="math inline">\varepsilon_{ij} = \mathit{posaff}_{ij} -
+[\beta_{0j} + \beta_{1}(\mathit{sleep}^{w}_{ij})]</span>). The model
+assumes that the residuals are normal with constant variation across all
+days (level-1 units) and persons (level-2 units).</p>
 <p>Because the Blimp syntax is closely tied to the level-specific
 equations, it is useful to build parts of the <code>MODEL</code> command
 as we progress through the equations. The syntax for the level-1 model
 is as follows.</p>
-<pre><code>LATENT: person = b0c;
+<pre><code>LATENT: person = b0j;
+CENTER: groupmean = sleep;
 MODEL:
   level1:
-  posaff ~ intercept@b0c;</code></pre>
+  posaff ~ intercept@b0j sleep;</code></pre>
 <p>In this specification, the random intercept is a user-defined level-2
-latent variable (<code>b0c</code>). In the <code>LATENT</code> command,
+latent variable (<code>b0j</code>). In the <code>LATENT</code> command,
 we add the level-2 identifier (<code>person</code>) to clarify that
-<code>b0c</code> varies between persons but not within persons. In the
+<code>b0j</code> varies between persons but not within persons. In the
 <code>MODEL</code> section, the <code>@</code> symbol sets the level-1
 equation’s intercept equal to the random intercept latent variable
-(i.e., <code>@b0c</code>). The Blimp code looks exactly like the level-1
-equation. The level-1 residual and its variance are estimated
-automatically.</p>
+(i.e., <code>@b0j</code>), and listing <code>sleep</code> adds the
+level-1 (within-person) predictor and its fixed slope. The
+<code>groupmean</code> keyword on the <code>CENTER</code> command
+applies CWC, centering the daily sleep scores at each person’s latent
+sleep mean. The Blimp code looks exactly like the level-1 equation. The
+level-1 residual and its variance are estimated automatically.</p>
 <p>Next, the random intercept serves as the outcome in the level-2
 (between-person) equation below.</p>
 <p><span class="math display">
-\beta_{0c} = \gamma_{00} + \gamma_{01}(\mathit{sleep}^{b}_{c}) + u_{0c}
+\beta_{0j} = \gamma_{00} + \gamma_{01}(\mathit{sleep}^{b}_{j}) + u_{0j}
 </span></p>
-<p>The latent affect mean for person <span class="math inline">c</span>
-(<span class="math inline">\beta_{0c}</span>) is the sum of the grand
+<p>The latent affect mean for person <span class="math inline">j</span>
+(<span class="math inline">\beta_{0j}</span>) is the sum of the grand
 mean (<span class="math inline">\gamma_{00}</span>), a fixed effect due
 to the person’s latent sleep mean (<span class="math inline">\gamma_{01}</span>), and a between-person residual
-(<span class="math inline">u_{0c}</span>). The grand mean is the mean of
+(<span class="math inline">u_{0j}</span>). The grand mean is the mean of
 the latent person means. The slope (<span class="math inline">\gamma_{01}</span>) is a level-2 (person-level)
 slope describing between-person differences. It relates a person’s
 latent sleep mean to their latent affect mean. The residual is the
 difference between a person’s latent affect mean and its predicted value
-(i.e., <span class="math inline">u_{0c} = \beta_{0c} - [\gamma_{00} +
-\gamma_{01}(\mathit{sleep}^{b}_{c})]</span>). The random intercept
+(i.e., <span class="math inline">u_{0j} = \beta_{0j} - [\gamma_{00} +
+\gamma_{01}(\mathit{sleep}^{b}_{j})]</span>). The random intercept
 residuals are normal with constant variation across persons (level-2
 units).</p>
 <p>The syntax for the level-2 model exactly parallels the level-2
 equation. We omit the level-1 specification here for clarity.</p>
-<pre><code>LATENT: person = b0c;
+<pre><code>LATENT: person = b0j;
 CENTER: grandmean = sleep.mean;
 MODEL:
   level2:
-  b0c ~ intercept sleep.mean;</code></pre>
+  b0j ~ intercept sleep.mean;</code></pre>
 <p>Each level-2 latent variable is an outcome in its own regression
 equation. We use the <code>.mean</code> function to introduce the
 person-level latent sleep means as a level-2 predictor. To facilitate
@@ -3918,16 +3744,17 @@ level-2 residual and its variance are estimated automatically.</p>
 <tbody>
 <tr class="odd">
 <td align="left">Level 1</td>
-<td align="left"><span class="math inline">\mathit{posaff}_{tc} =
-\beta_{0c} + \varepsilon_{tc}</span></td>
-<td align="left"><code>posaff ~ intercept@b0c</code></td>
+<td align="left"><span class="math inline">\mathit{posaff}_{ij} =
+\beta_{0j} + \beta_{1}(\mathit{sleep}^{w}_{ij}) +
+\varepsilon_{ij}</span></td>
+<td align="left"><code>posaff ~ intercept@b0j sleep</code></td>
 <td align="left"><span class="math inline">\sigma^2_{\varepsilon}</span></td>
 </tr>
 <tr class="even">
 <td align="left">Level 2</td>
-<td align="left"><span class="math inline">\beta_{0c} = \gamma_{00} +
-\gamma_{01}(\mathit{sleep}^{b}_{c}) + u_{0c}</span></td>
-<td align="left"><code>b0c ~ intercept sleep.mean</code></td>
+<td align="left"><span class="math inline">\beta_{0j} = \gamma_{00} +
+\gamma_{01}(\mathit{sleep}^{b}_{j}) + u_{0j}</span></td>
+<td align="left"><code>b0j ~ intercept sleep.mean</code></td>
 <td align="left"><span class="math inline">\sigma^2_{u_0}</span></td>
 </tr>
 </tbody>
@@ -3940,349 +3767,7 @@ level-2 residual and its variance are estimated automatically.</p>
 <ul>
 <li>The <code>CLUSTERID</code> command identifies <code>person</code> as
 the level-2 identifier variable.</li>
-<li>The <code>LATENT</code> command defines <code>b0c</code> as a
-level-2 latent variable that varies between persons.</li>
-<li>The model block labels <code>level2:</code> and <code>level1:</code>
-are optional specifications that dictate the order of the summary tables
-on the output. Here, the level-2 model is printed first followed by the
-level-1 model.</li>
-<li>The level-2 and the level-1 regression equations of the
-<code>MODEL</code> command match the equations shown earlier.</li>
-<li>The <code>.mean</code> function invokes the person-level latent
-sleep means.</li>
-<li>The <code>CENTER</code> command centers the latent sleep means at
-the grand mean.</li>
-</ul>
-<p><strong>rblimp Script</strong></p>
-<p>The rblimp script lists each Blimp command as an argument to the
-<code>rblimp()</code> function.</p>
-<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a>model3 <span class="ot">&lt;-</span> <span class="fu">rblimp</span>(</span>
-<span id="cb26-2"><a href="#cb26-2" tabindex="-1"></a>  <span class="at">data =</span> diary,</span>
-<span id="cb26-3"><a href="#cb26-3" tabindex="-1"></a>  <span class="at">clusterid =</span> <span class="st">&#39;person&#39;</span>,</span>
-<span id="cb26-4"><a href="#cb26-4" tabindex="-1"></a>  <span class="at">latent =</span> <span class="st">&#39;person = b0c&#39;</span>,</span>
-<span id="cb26-5"><a href="#cb26-5" tabindex="-1"></a>  <span class="at">center =</span> <span class="st">&#39;grandmean = sleep.mean&#39;</span>,</span>
-<span id="cb26-6"><a href="#cb26-6" tabindex="-1"></a>  <span class="at">model =</span> <span class="st">&#39;</span></span>
-<span id="cb26-7"><a href="#cb26-7" tabindex="-1"></a><span class="st">    level2:                                               # model block label</span></span>
-<span id="cb26-8"><a href="#cb26-8" tabindex="-1"></a><span class="st">    b0c ~ intercept sleep.mean;                           # level-2 model: random intercept</span></span>
-<span id="cb26-9"><a href="#cb26-9" tabindex="-1"></a><span class="st">    level1:                                               # model block label</span></span>
-<span id="cb26-10"><a href="#cb26-10" tabindex="-1"></a><span class="st">    posaff ~ intercept@b0c;                               # level-1 model&#39;</span>,</span>
-<span id="cb26-11"><a href="#cb26-11" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">90291</span>,</span>
-<span id="cb26-12"><a href="#cb26-12" tabindex="-1"></a>  <span class="at">burn =</span> <span class="dv">10000</span>,</span>
-<span id="cb26-13"><a href="#cb26-13" tabindex="-1"></a>  <span class="at">iter =</span> <span class="dv">10000</span>)</span>
-<span id="cb26-14"><a href="#cb26-14" tabindex="-1"></a></span>
-<span id="cb26-15"><a href="#cb26-15" tabindex="-1"></a><span class="fu">output</span>(model3)</span></code></pre></div>
-<p><strong>Blimp Script</strong></p>
-<p>The Blimp script uses identical commands. It reads
-<code>diary.csv</code> from the folder that contains the script.</p>
-<pre><code>DATA: diary.csv;                                          # data with names in first row
-# VARIABLES: person day pain sleep posaff female painaccept catastrophize stress;
-MISSING: NA;                                              # missing value code
-CLUSTERID: person;                                        # cluster-level identifier
-LATENT: person = b0c;                                     # define latent variables
-CENTER:
-  grandmean = sleep.mean;
-MODEL:
-  level2:                                                 # model block label
-  b0c ~ intercept sleep.mean;                             # level-2 model: random intercept
-  level1:                                                 # model block label
-  posaff ~ intercept@b0c;                                 # level-1 model
-SEED: 90291;                                              # random number seed
-BURN: 10000;                                              # warm-up iterations
-ITER: 10000;                                              # analysis iterations</code></pre>
-</div>
-<div id="output-2" class="section level2">
-<h2>Output</h2>
-<p><strong>Convergence</strong></p>
-<p>The highest PSR value in the final row should be below 1.05. The
-final value here is 1.001, and the smallest N_Eff value across all
-parameters is 1110.</p>
-<pre><code>BURN-IN POTENTIAL SCALE REDUCTION (PSR) OUTPUT:
-
-  NOTE: Rank-normalized Rhat (Vehtari et al., 2021) is being used.
-        This applies rank normalization and chain folding for robust
-        convergence detection across all chains.
-
-  Comparing iterations across 4 chains     Highest Rhat   Parameter #  
-                          251 to 500             1.016            13  
-                          501 to 1000            1.013            13  
-                          751 to 1500            1.015            13  
-                         1001 to 2000            1.013            13  
-                         1251 to 2500            1.006            13  
-                         1501 to 3000            1.004            13  
-                         1751 to 3500            1.009            13  
-                         2001 to 4000            1.005            13  
-                         2251 to 4500            1.005            13  
-                         2501 to 5000            1.003            13  
-                         2751 to 5500            1.003            13  
-                         3001 to 6000            1.003            13  
-                         3251 to 6500            1.003            13  
-                         3501 to 7000            1.001             1  
-                         3751 to 7500            1.001             1  
-                         4001 to 8000            1.001             1  
-                         4251 to 8500            1.002            13  
-                         4501 to 9000            1.001            13  
-                         4751 to 9500            1.001             2  
-                         5001 to 10000           1.001            13  </code></pre>
-<p><strong>Data Information</strong></p>
-<p>The <code>DATA INFORMATION</code> table displays the number of
-level-1 records and level-2 units, along with the missing data rates and
-patterns for the variables in this model.</p>
-<pre><code>DATA INFORMATION:
-
-  Level-2 identifier:       person
-  Sample Size:              2640
-  Level-2 Clusters:         131
-  Missing Data Info:
-
-                      Pattern #:       1     2     3
-                          miss % --------------------
-                   posaff =  7.6       -     M     -  
-                    sleep =  7.6       -     -     M  
-                                 --------------------
-                                 %  84.8   7.6   7.6</code></pre>
-<p><strong>Imputed Data Summaries</strong></p>
-<p>The <code>IMPUTED DATA SUMMARIES</code> section reports descriptive
-statistics for every manifest and latent variable in this model,
-averaged across MCMC iterations. The summaries describe the raw
-variables in their native metrics. The model decomposes sleep into
-within-person and between-person parts and centers them, but the table
-reports the daily scores as they appear in the data.</p>
-<pre><code>IMPUTED DATA SUMMARIES:
-
-  NOTE: Imputed data summaries are averaged across 10000 data sets.
-
-
-Variables                              Mean     StdDev        25%        50%        75%        Min        Max 
-                                ------------------------------------------------------------------------------
-
-  b0c                                 5.417      1.372      4.497      5.426      6.378      2.166      8.915 
-  posaff                              5.436      1.845      4.250      5.500      6.750     -0.157     10.383 
-  sleep                               5.458      2.190      4.000      6.000      7.000     -0.732     11.445 
-  sleep.mean[person]                  5.416      1.363      4.471      5.427      6.381      2.364      8.888 
-
-                                ------------------------------------------------------------------------------</code></pre>
-<p><strong>Level-2 Model for the Random Intercepts</strong></p>
-<p>The <code>Latent Variable: b0c</code> table summarizes the level-2
-equation, where the outcome’s latent cluster means (the random
-intercepts) are the dependent variable.</p>
-<pre><code>OUTCOME MODEL ESTIMATES:
-
-Latent Variable:   b0c        
-
-Grand Mean Centered: sleep.mean[person]
-
-
-Parameters                         Estimate     StdDev       2.5%      97.5%      ChiSq     PValue      N_Eff 
-                                ------------------------------------------------------------------------------
-Variances:                      
-  Residual Var.                       1.373      0.195      1.050      1.816        ---        ---   5679.986 
-
-Coefficients:                   
-  Intercept                           5.413      0.124      5.172      5.656   1917.251      0.000   2940.032 
-  sleep.mean[person]                  0.542      0.083      0.380      0.706     42.872      0.000   5021.392 
-
-Standard Deviations:            
-  Residual SD                         1.172      0.082      1.025      1.348        ---        ---   5593.891 
-
-Standardized Coefficients:      
-  sleep.mean[person]                  0.534      0.065      0.392      0.645     65.483      0.000   4779.750 
-
-Proportion Variance Explained   
-  by Coefficients                     0.285      0.068      0.154      0.417        ---        ---   4777.549 
-  by Residual Variation               0.715      0.068      0.583      0.846        ---        ---   4777.549 
-
-                                ------------------------------------------------------------------------------</code></pre>
-<p>The <code>Intercept</code> row is the fixed intercept (<span class="math inline">\gamma_{00}</span>). The estimate of 5.41 is the
-positive affect grand mean (i.e., the mean of the latent person means)
-because the level-2 latent sleep means are centered at the grand
-mean.</p>
-<p>The <code>sleep.mean[person]</code> row is the between-person slope
-(<span class="math inline">\gamma_{01}</span>). It is a level-2
-(person-level) slope describing between-person differences. The estimate
-of 0.54 is the expected difference in latent affect means between two
-individuals whose latent sleep means differ by one point.</p>
-<p>The <code>Residual SD</code> row is the standard deviation of the
-level-2 residuals (<span class="math inline">\sigma_{u_0}</span>). The
-estimate of 1.17 is the average distance between the level-2 latent
-affect means and their predicted values. The <code>Residual Var.</code>
-row is its square (<span class="math inline">\sigma^2_{u_0}</span> =
-1.37), the average squared distance.</p>
-<p>The <code>by Coefficients</code> row of
-<code>Proportion Variance Explained</code> is a level-2 <span class="math inline">R^2</span> statistic. It is not the proportion of
-the total variation in positive affect. Instead, it is the proportion of
-the level-2 (between-person) variation in the random intercepts that the
-level-2 predictors explain. The estimate of .28 is the proportion of the
-random intercept (between-person) variation explained by the latent
-sleep means.</p>
-<p><strong>Level-1 Model for Positive Affect</strong></p>
-<p>The <code>Outcome Variable: posaff</code> table summarizes the
-level-1 equation.</p>
-<pre><code>OUTCOME MODEL ESTIMATES:
-
-Outcome Variable:  posaff     
-
-Parameters                         Estimate     StdDev       2.5%      97.5%      ChiSq     PValue      N_Eff 
-                                ------------------------------------------------------------------------------
-Variances:                      
-  Residual Var.                       1.536      0.045      1.451      1.629        ---        ---   7837.508 
-
-Coefficients:                   
-  b0c                               @ 1.000        ---        ---        ---        ---        ---        --- 
-
-Standard Deviations:            
-  Residual SD                         1.240      0.018      1.204      1.276        ---        ---   7842.720 
-
-Proportion Variance Explained   
-  by Coefficients                     0.000      0.000      0.000      0.000        ---        ---        --- 
-  by Residual Variation               1.000      0.000      1.000      1.000        ---        ---        --- 
-
-                                ------------------------------------------------------------------------------</code></pre>
-<p>The <code>b0c</code> row shows a coefficient fixed at 1, which
-reflects that each person’s random intercept enters that person’s daily
-scores directly.</p>
-<p>The <code>Residual SD</code> row is the standard deviation of the
-level-1 residuals (<span class="math inline">\sigma_{\varepsilon}</span>). The estimate of 1.24
-is the average distance between the level-1 affect observations and
-their latent person means. The <code>Residual Var.</code> row is its
-square (<span class="math inline">\sigma^2_{\varepsilon}</span> = 1.54),
-the average squared distance.</p>
-</div>
-</div>
-<div id="within--and-between-cluster-predictors" class="section level1">
-<h1>Within- and Between-Cluster Predictors</h1>
-<p>The within-cluster association captures how deviations from a
-person’s latent sleep mean relate to their daily positive affect. The
-between-cluster association captures how a person’s latent sleep mean
-relates to their latent affect mean.</p>
-<div id="the-model-and-blimp-syntax-3" class="section level2">
-<h2>The Model and Blimp Syntax</h2>
-<p>Disaggregation centers each daily sleep score around the person’s
-latent sleep mean.</p>
-<p><span class="math display">
-\mathit{sleep}^{b}_{c} = \mu_{c(\mathit{sleep})}
-</span></p>
-<p><span class="math display">
-\mathit{sleep}^{w}_{tc} = \mathit{sleep}_{tc} - \mu_{c(\mathit{sleep})}
-</span></p>
-<p>The within-cluster variable (<span class="math inline">\mathit{sleep}^{w}_{tc}</span>) contains only
-intraindividual (level-1) variation. The between-cluster variable (<span class="math inline">\mathit{sleep}^{b}_{c}</span>) is the predictor’s
-latent cluster mean, which reflects only person (level-2) mean
-differences.</p>
-<p>The model has two sets of latent cluster means. The random intercepts
-(<span class="math inline">\beta_{0c}</span>) are the latent cluster
-means of the outcome (positive affect). The latent sleep means (<span class="math inline">\mathit{sleep}^{b}_{c}</span>) are the latent
-cluster means of the predictor.</p>
-<p>The level-1 (within-person; daily) model is shown below.</p>
-<p><span class="math display">
-\mathit{posaff}_{tc} = \beta_{0c} + \beta_{1}(\mathit{sleep}^{w}_{tc}) +
-\varepsilon_{tc}
-</span></p>
-<p>Affect observation <span class="math inline">t</span> for person
-<span class="math inline">c</span> is the sum of the person’s latent
-affect mean (<span class="math inline">\beta_{0c}</span>), a fixed
-effect due to within-person sleep variation (<span class="math inline">\beta_{1}</span>), and a within-person residual
-(<span class="math inline">\varepsilon_{tc}</span>). The slope (<span class="math inline">\beta_{1}</span>) is a level-1 (within-person) slope
-describing how daily affect relates to day-to-day deviations from a
-person’s own latent sleep mean. The residual is the difference between
-an affect observation and its predicted value (i.e., <span class="math inline">\varepsilon_{tc} = \mathit{posaff}_{tc} -
-[\beta_{0c} + \beta_{1}(\mathit{sleep}^{w}_{tc})]</span>). The model
-assumes that the residuals are normal with constant variation across all
-days (level-1 units) and persons (level-2 units).</p>
-<p>Because the Blimp syntax is closely tied to the level-specific
-equations, it is useful to build parts of the <code>MODEL</code> command
-as we progress through the equations. The syntax for the level-1 model
-is as follows.</p>
-<pre><code>LATENT: person = b0c;
-CENTER: groupmean = sleep;
-MODEL:
-  level1:
-  posaff ~ intercept@b0c sleep;</code></pre>
-<p>In this specification, the random intercept is a user-defined level-2
-latent variable (<code>b0c</code>). In the <code>LATENT</code> command,
-we add the level-2 identifier (<code>person</code>) to clarify that
-<code>b0c</code> varies between persons but not within persons. In the
-<code>MODEL</code> section, the <code>@</code> symbol sets the level-1
-equation’s intercept equal to the random intercept latent variable
-(i.e., <code>@b0c</code>), and listing <code>sleep</code> adds the
-level-1 (within-person) predictor and its fixed slope. The
-<code>groupmean</code> keyword on the <code>CENTER</code> command
-applies CWC, centering the daily sleep scores at each person’s latent
-sleep mean. The Blimp code looks exactly like the level-1 equation. The
-level-1 residual and its variance are estimated automatically.</p>
-<p>Next, the random intercept serves as the outcome in the level-2
-(between-person) equation below.</p>
-<p><span class="math display">
-\beta_{0c} = \gamma_{00} + \gamma_{01}(\mathit{sleep}^{b}_{c}) + u_{0c}
-</span></p>
-<p>The latent affect mean for person <span class="math inline">c</span>
-(<span class="math inline">\beta_{0c}</span>) is the sum of the grand
-mean (<span class="math inline">\gamma_{00}</span>), a fixed effect due
-to the person’s latent sleep mean (<span class="math inline">\gamma_{01}</span>), and a between-person residual
-(<span class="math inline">u_{0c}</span>). The grand mean is the mean of
-the latent person means. The slope (<span class="math inline">\gamma_{01}</span>) is a level-2 (person-level)
-slope describing between-person differences. It relates a person’s
-latent sleep mean to their latent affect mean. The residual is the
-difference between a person’s latent affect mean and its predicted value
-(i.e., <span class="math inline">u_{0c} = \beta_{0c} - [\gamma_{00} +
-\gamma_{01}(\mathit{sleep}^{b}_{c})]</span>). The random intercept
-residuals are normal with constant variation across persons (level-2
-units).</p>
-<p>The syntax for the level-2 model exactly parallels the level-2
-equation. We omit the level-1 specification here for clarity.</p>
-<pre><code>LATENT: person = b0c;
-CENTER: grandmean = sleep.mean;
-MODEL:
-  level2:
-  b0c ~ intercept sleep.mean;</code></pre>
-<p>Each level-2 latent variable is an outcome in its own regression
-equation. We use the <code>.mean</code> function to introduce the
-person-level latent sleep means as a level-2 predictor. To facilitate
-interpretation, we center the latent sleep means at the grand mean,
-redefining the fixed intercept as the grand mean of positive affect. The
-level-2 residual and its variance are estimated automatically.</p>
-<p>The table below places each equation next to its line of syntax.</p>
-<table style="width:100%;">
-<colgroup>
-<col width="20%" />
-<col width="38%" />
-<col width="20%" />
-<col width="20%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th align="left">Level</th>
-<th align="left">Equation</th>
-<th align="left">Blimp Syntax</th>
-<th align="left">Estimated Automatically</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td align="left">Level 1</td>
-<td align="left"><span class="math inline">\mathit{posaff}_{tc} =
-\beta_{0c} + \beta_{1}(\mathit{sleep}^{w}_{tc}) +
-\varepsilon_{tc}</span></td>
-<td align="left"><code>posaff ~ intercept@b0c sleep</code></td>
-<td align="left"><span class="math inline">\sigma^2_{\varepsilon}</span></td>
-</tr>
-<tr class="even">
-<td align="left">Level 2</td>
-<td align="left"><span class="math inline">\beta_{0c} = \gamma_{00} +
-\gamma_{01}(\mathit{sleep}^{b}_{c}) + u_{0c}</span></td>
-<td align="left"><code>b0c ~ intercept sleep.mean</code></td>
-<td align="left"><span class="math inline">\sigma^2_{u_0}</span></td>
-</tr>
-</tbody>
-</table>
-</div>
-<div id="rblimp-and-blimp-scripts-3" class="section level2">
-<h2>rblimp and Blimp Scripts</h2>
-<p>This section gives the complete script for each program.</p>
-<p><strong>Important Features of the Script</strong></p>
-<ul>
-<li>The <code>CLUSTERID</code> command identifies <code>person</code> as
-the level-2 identifier variable.</li>
-<li>The <code>LATENT</code> command defines <code>b0c</code> as a
+<li>The <code>LATENT</code> command defines <code>b0j</code> as a
 level-2 latent variable that varies between persons.</li>
 <li>The model block labels <code>level2:</code> and <code>level1:</code>
 are optional specifications that dictate the order of the summary tables
@@ -4299,23 +3784,23 @@ means at the grand mean.</li>
 <p><strong>rblimp Script</strong></p>
 <p>The rblimp script lists each Blimp command as an argument to the
 <code>rblimp()</code> function.</p>
-<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" tabindex="-1"></a>model4 <span class="ot">&lt;-</span> <span class="fu">rblimp</span>(</span>
-<span id="cb35-2"><a href="#cb35-2" tabindex="-1"></a>  <span class="at">data =</span> diary,</span>
-<span id="cb35-3"><a href="#cb35-3" tabindex="-1"></a>  <span class="at">clusterid =</span> <span class="st">&#39;person&#39;</span>,</span>
-<span id="cb35-4"><a href="#cb35-4" tabindex="-1"></a>  <span class="at">latent =</span> <span class="st">&#39;person = b0c&#39;</span>,</span>
-<span id="cb35-5"><a href="#cb35-5" tabindex="-1"></a>  <span class="at">center =</span> <span class="st">&#39;</span></span>
-<span id="cb35-6"><a href="#cb35-6" tabindex="-1"></a><span class="st">    groupmean = sleep;                                    # center at latent group means</span></span>
-<span id="cb35-7"><a href="#cb35-7" tabindex="-1"></a><span class="st">    grandmean = sleep.mean;                               # center at grand means&#39;</span>,</span>
-<span id="cb35-8"><a href="#cb35-8" tabindex="-1"></a>  <span class="at">model =</span> <span class="st">&#39;</span></span>
-<span id="cb35-9"><a href="#cb35-9" tabindex="-1"></a><span class="st">    level2:                                               # model block label</span></span>
-<span id="cb35-10"><a href="#cb35-10" tabindex="-1"></a><span class="st">    b0c ~ intercept sleep.mean;                           # level-2 model: random intercept</span></span>
-<span id="cb35-11"><a href="#cb35-11" tabindex="-1"></a><span class="st">    level1:                                               # model block label</span></span>
-<span id="cb35-12"><a href="#cb35-12" tabindex="-1"></a><span class="st">    posaff ~ intercept@b0c sleep;                         # level-1 model&#39;</span>,</span>
-<span id="cb35-13"><a href="#cb35-13" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">90291</span>,</span>
-<span id="cb35-14"><a href="#cb35-14" tabindex="-1"></a>  <span class="at">burn =</span> <span class="dv">10000</span>,</span>
-<span id="cb35-15"><a href="#cb35-15" tabindex="-1"></a>  <span class="at">iter =</span> <span class="dv">10000</span>)</span>
-<span id="cb35-16"><a href="#cb35-16" tabindex="-1"></a></span>
-<span id="cb35-17"><a href="#cb35-17" tabindex="-1"></a><span class="fu">output</span>(model4)</span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a>model3 <span class="ot">&lt;-</span> <span class="fu">rblimp</span>(</span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a>  <span class="at">data =</span> diary,</span>
+<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a>  <span class="at">clusterid =</span> <span class="st">&#39;person&#39;</span>,</span>
+<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a>  <span class="at">latent =</span> <span class="st">&#39;person = b0j&#39;</span>,</span>
+<span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a>  <span class="at">center =</span> <span class="st">&#39;</span></span>
+<span id="cb19-6"><a href="#cb19-6" tabindex="-1"></a><span class="st">    groupmean = sleep;                                    # center at latent group means</span></span>
+<span id="cb19-7"><a href="#cb19-7" tabindex="-1"></a><span class="st">    grandmean = sleep.mean;                               # center at grand means&#39;</span>,</span>
+<span id="cb19-8"><a href="#cb19-8" tabindex="-1"></a>  <span class="at">model =</span> <span class="st">&#39;</span></span>
+<span id="cb19-9"><a href="#cb19-9" tabindex="-1"></a><span class="st">    level2:                                               # model block label</span></span>
+<span id="cb19-10"><a href="#cb19-10" tabindex="-1"></a><span class="st">    b0j ~ intercept sleep.mean;                           # level-2 model: random intercept</span></span>
+<span id="cb19-11"><a href="#cb19-11" tabindex="-1"></a><span class="st">    level1:                                               # model block label</span></span>
+<span id="cb19-12"><a href="#cb19-12" tabindex="-1"></a><span class="st">    posaff ~ intercept@b0j sleep;                         # level-1 model&#39;</span>,</span>
+<span id="cb19-13"><a href="#cb19-13" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">90291</span>,</span>
+<span id="cb19-14"><a href="#cb19-14" tabindex="-1"></a>  <span class="at">burn =</span> <span class="dv">10000</span>,</span>
+<span id="cb19-15"><a href="#cb19-15" tabindex="-1"></a>  <span class="at">iter =</span> <span class="dv">10000</span>)</span>
+<span id="cb19-16"><a href="#cb19-16" tabindex="-1"></a></span>
+<span id="cb19-17"><a href="#cb19-17" tabindex="-1"></a><span class="fu">output</span>(model3)</span></code></pre></div>
 <p><strong>Blimp Script</strong></p>
 <p>The Blimp script uses identical commands. It reads
 <code>diary.csv</code> from the folder that contains the script.</p>
@@ -4323,20 +3808,20 @@ means at the grand mean.</li>
 # VARIABLES: person day pain sleep posaff female painaccept catastrophize stress;
 MISSING: NA;                                              # missing value code
 CLUSTERID: person;                                        # cluster-level identifier
-LATENT: person = b0c;                                     # define latent variables
+LATENT: person = b0j;                                     # define latent variables
 CENTER:
   groupmean = sleep;                                      # center at latent group means
   grandmean = sleep.mean;                                 # center at grand means
 MODEL:
   level2:                                                 # model block label
-  b0c ~ intercept sleep.mean;                             # level-2 model: random intercept
+  b0j ~ intercept sleep.mean;                             # level-2 model: random intercept
   level1:                                                 # model block label
-  posaff ~ intercept@b0c sleep;                           # level-1 model
+  posaff ~ intercept@b0j sleep;                           # level-1 model
 SEED: 90291;                                              # random number seed
 BURN: 10000;                                              # warm-up iterations
 ITER: 10000;                                              # analysis iterations</code></pre>
 </div>
-<div id="output-3" class="section level2">
+<div id="output-2" class="section level2">
 <h2>Output</h2>
 <p><strong>Convergence</strong></p>
 <p>The highest PSR value in the final row should be below 1.05. The
@@ -4401,19 +3886,19 @@ reports the daily scores as they appear in the data.</p>
 Variables                              Mean     StdDev        25%        50%        75%        Min        Max 
                                 ------------------------------------------------------------------------------
 
-  b0c                                 5.418      1.372      4.500      5.425      6.381      2.168      8.904 
+  b0j                                 5.418      1.372      4.500      5.425      6.381      2.168      8.904 
   posaff                              5.435      1.845      4.250      5.500      6.750     -0.153     10.388 
   sleep                               5.457      2.190      4.000      6.000      7.000     -0.749     11.455 
   sleep.mean[person]                  5.415      1.365      4.472      5.425      6.380      2.338      8.892 
 
                                 ------------------------------------------------------------------------------</code></pre>
 <p><strong>Level-2 Model for the Random Intercepts</strong></p>
-<p>The <code>Latent Variable: b0c</code> table summarizes the level-2
+<p>The <code>Latent Variable: b0j</code> table summarizes the level-2
 equation, where the outcome’s latent cluster means (the random
 intercepts) are the dependent variable.</p>
 <pre><code>OUTCOME MODEL ESTIMATES:
 
-Latent Variable:   b0c        
+Latent Variable:   b0j        
 
 Grand Mean Centered: sleep.mean[person]
 
@@ -4450,10 +3935,10 @@ of 0.54 is the expected difference in latent affect means between two
 individuals whose latent sleep means differ by one point.</p>
 <p>The <code>Residual SD</code> row is the standard deviation of the
 level-2 residuals (<span class="math inline">\sigma_{u_0}</span>). The
-estimate of 1.18 is the average distance between the level-2 latent
-affect means and their predicted values. The <code>Residual Var.</code>
-row is its square (<span class="math inline">\sigma^2_{u_0}</span> =
-1.38), the average squared distance.</p>
+estimate of 1.18 is the average size of these residuals, so a typical
+person’s latent affect mean is 1.18 points from their predicted mean.
+The <code>Residual Var.</code> row is its square (<span class="math inline">\sigma^2_{u_0}</span> = 1.38), the average squared
+residual.</p>
 <p>The <code>by Coefficients</code> row of
 <code>Proportion Variance Explained</code> is a level-2 <span class="math inline">R^2</span> statistic. It is not the proportion of
 the total variation in positive affect. Instead, it is the proportion of
@@ -4477,7 +3962,7 @@ Variances:
   Residual Var.                       1.530      0.045      1.446      1.621        ---        ---   7625.498 
 
 Coefficients:                   
-  b0c                               @ 1.000        ---        ---        ---        ---        ---        --- 
+  b0j                               @ 1.000        ---        ---        ---        ---        ---        --- 
   sleep                               0.049      0.016      0.018      0.080      9.858      0.002   5588.864 
 
 Standard Deviations:            
@@ -4491,7 +3976,7 @@ Proportion Variance Explained
   by Residual Variation               0.995      0.003      0.988      0.999        ---        ---   5752.645 
 
                                 ------------------------------------------------------------------------------</code></pre>
-<p>The <code>b0c</code> row shows a coefficient fixed at 1, which
+<p>The <code>b0j</code> row shows a coefficient fixed at 1, which
 reflects that each person’s random intercept enters that person’s daily
 scores directly.</p>
 <p>The <code>sleep</code> row is the within-person slope (<span class="math inline">\beta_{1}</span>). It is a level-1 (within-person)
@@ -4500,10 +3985,10 @@ estimate of 0.05 is the expected affect difference between two daily
 sleep scores from the same person that differ by one point.</p>
 <p>The <code>Residual SD</code> row is the standard deviation of the
 level-1 residuals (<span class="math inline">\sigma_{\varepsilon}</span>). The estimate of 1.24
-is the average distance between the level-1 affect observations and
-their predicted values. The <code>Residual Var.</code> row is its square
-(<span class="math inline">\sigma^2_{\varepsilon}</span> = 1.53), the
-average squared distance.</p>
+is the average size of these residuals, so a typical daily score is 1.24
+points from the person’s predicted value. The <code>Residual Var.</code>
+row is its square (<span class="math inline">\sigma^2_{\varepsilon}</span> = 1.53), the average
+squared residual.</p>
 <p>The <code>by Coefficients</code> row of
 <code>Proportion Variance Explained</code> is a level-1 <span class="math inline">R^2</span> statistic. It is not the proportion of
 the total variation in positive affect. Instead, it is the proportion of
@@ -4512,24 +3997,314 @@ explain. The estimate of .01 is the proportion of within-cluster
 variance explained by the within-cluster predictor.</p>
 </div>
 </div>
+<div id="raw-level-1-predictor-smushed-model" class="section level1">
+<h1>Raw Level-1 Predictor (Smushed Model)</h1>
+<p>Predictor variables can also be entered into a model without
+disaggregation (as raw scores or grand mean centered). This is sometimes
+called a “smushed model” because it combines the level-1 and level-2
+associations into a single slope.</p>
+<div id="the-model-and-blimp-syntax-2" class="section level2">
+<h2>The Model and Blimp Syntax</h2>
+<p>The level-1 (within-person; daily) model is shown below.</p>
+<p><span class="math display">
+\mathit{posaff}_{ij} = \beta_{0j} + \beta_{1}(\mathit{sleep}_{ij}) +
+\varepsilon_{ij}
+</span></p>
+<p>The predictor is the intact daily sleep score (<span class="math inline">\mathit{sleep}_{ij}</span>), which contains
+within-person and between-person variation. The slope (<span class="math inline">\beta_{1}</span>) is therefore neither a level-1
+(within-person) slope nor a level-2 (person-level) slope. Using an
+intact level-1 predictor assumes that the effect of the predictor is the
+same at level 1 and level 2. A smushed model is the same as a
+disaggregated model where the level-1 and level-2 regression slopes are
+held equal. The residual is the difference between an affect observation
+and its predicted value (i.e., <span class="math inline">\varepsilon_{ij} = \mathit{posaff}_{ij} -
+[\beta_{0j} + \beta_{1}(\mathit{sleep}_{ij})]</span>).</p>
+<p>The syntax for the level-1 model is as follows.</p>
+<pre><code>LATENT: person = b0j;
+CENTER: grandmean = sleep;
+MODEL:
+  level1:
+  posaff ~ intercept@b0j sleep;</code></pre>
+<p>The level-1 line of the <code>MODEL</code> command is identical to
+the previous analyses. The only change is the <code>CENTER</code>
+command. The <code>grandmean</code> keyword centers the daily sleep
+scores at the sleep grand mean, which leaves the predictor’s
+within-person and between-person variation intact.</p>
+<p>Next, the random intercept serves as the outcome in the level-2
+(between-person) equation below.</p>
+<p><span class="math display">
+\beta_{0j} = \gamma_{00} + u_{0j}
+</span></p>
+<p>Because the daily sleep scores are centered at the grand mean and not
+at each person’s latent sleep mean, the random intercept (<span class="math inline">\beta_{0j}</span>) is no longer the person’s latent
+affect mean. It is an adjusted mean, which is the person’s expected
+affect on a day when their sleep equals the sleep grand mean. The fixed
+intercept (<span class="math inline">\gamma_{00}</span>) is the mean of
+the adjusted affect means, and the residual is the difference between a
+person’s adjusted affect mean and the fixed intercept (i.e., <span class="math inline">u_{0j} = \beta_{0j} - \gamma_{00}</span>).</p>
+<p>The syntax for the level-2 model exactly parallels the level-2
+equation. We omit the level-1 specification here for clarity.</p>
+<pre><code>LATENT: person = b0j;
+MODEL:
+  level2:
+  b0j ~ intercept;</code></pre>
+<p>The table below places each equation next to its line of syntax.</p>
+<table style="width:100%;">
+<colgroup>
+<col width="20%" />
+<col width="38%" />
+<col width="20%" />
+<col width="20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Level</th>
+<th align="left">Equation</th>
+<th align="left">Blimp Syntax</th>
+<th align="left">Estimated Automatically</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Level 1</td>
+<td align="left"><span class="math inline">\mathit{posaff}_{ij} =
+\beta_{0j} + \beta_{1}(\mathit{sleep}_{ij}) +
+\varepsilon_{ij}</span></td>
+<td align="left"><code>posaff ~ intercept@b0j sleep</code></td>
+<td align="left"><span class="math inline">\sigma^2_{\varepsilon}</span></td>
+</tr>
+<tr class="even">
+<td align="left">Level 2</td>
+<td align="left"><span class="math inline">\beta_{0j} = \gamma_{00} +
+u_{0j}</span></td>
+<td align="left"><code>b0j ~ intercept</code></td>
+<td align="left"><span class="math inline">\sigma^2_{u_0}</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="rblimp-and-blimp-scripts-3" class="section level2">
+<h2>rblimp and Blimp Scripts</h2>
+<p>This section gives the complete script for each program.</p>
+<p><strong>Important Features of the Script</strong></p>
+<ul>
+<li>The <code>CLUSTERID</code> command identifies <code>person</code> as
+the level-2 identifier variable.</li>
+<li>The <code>LATENT</code> command defines <code>b0j</code> as a
+level-2 latent variable that varies between persons.</li>
+<li>The model block labels <code>level2:</code> and <code>level1:</code>
+are optional specifications that dictate the order of the summary tables
+on the output. Here, the level-2 model is printed first followed by the
+level-1 model.</li>
+<li>The level-2 and the level-1 regression equations of the
+<code>MODEL</code> command match the equations shown earlier.</li>
+<li>The <code>CENTER</code> command centers the daily <code>sleep</code>
+scores at the grand mean, which leaves the predictor intact.</li>
+</ul>
+<p><strong>rblimp Script</strong></p>
+<p>The rblimp script lists each Blimp command as an argument to the
+<code>rblimp()</code> function.</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" tabindex="-1"></a>model4 <span class="ot">&lt;-</span> <span class="fu">rblimp</span>(</span>
+<span id="cb28-2"><a href="#cb28-2" tabindex="-1"></a>  <span class="at">data =</span> diary,</span>
+<span id="cb28-3"><a href="#cb28-3" tabindex="-1"></a>  <span class="at">clusterid =</span> <span class="st">&#39;person&#39;</span>,</span>
+<span id="cb28-4"><a href="#cb28-4" tabindex="-1"></a>  <span class="at">latent =</span> <span class="st">&#39;person = b0j&#39;</span>,</span>
+<span id="cb28-5"><a href="#cb28-5" tabindex="-1"></a>  <span class="at">center =</span> <span class="st">&#39;grandmean = sleep&#39;</span>,</span>
+<span id="cb28-6"><a href="#cb28-6" tabindex="-1"></a>  <span class="at">model =</span> <span class="st">&#39;</span></span>
+<span id="cb28-7"><a href="#cb28-7" tabindex="-1"></a><span class="st">    level2:                                               # model block label</span></span>
+<span id="cb28-8"><a href="#cb28-8" tabindex="-1"></a><span class="st">    b0j ~ intercept;                                      # level-2 model: random intercept</span></span>
+<span id="cb28-9"><a href="#cb28-9" tabindex="-1"></a><span class="st">    level1:                                               # model block label</span></span>
+<span id="cb28-10"><a href="#cb28-10" tabindex="-1"></a><span class="st">    posaff ~ intercept@b0j sleep;                         # level-1 model&#39;</span>,</span>
+<span id="cb28-11"><a href="#cb28-11" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">90291</span>,</span>
+<span id="cb28-12"><a href="#cb28-12" tabindex="-1"></a>  <span class="at">burn =</span> <span class="dv">10000</span>,</span>
+<span id="cb28-13"><a href="#cb28-13" tabindex="-1"></a>  <span class="at">iter =</span> <span class="dv">10000</span>)</span>
+<span id="cb28-14"><a href="#cb28-14" tabindex="-1"></a></span>
+<span id="cb28-15"><a href="#cb28-15" tabindex="-1"></a><span class="fu">output</span>(model4)</span></code></pre></div>
+<p><strong>Blimp Script</strong></p>
+<p>The Blimp script uses identical commands. It reads
+<code>diary.csv</code> from the folder that contains the script.</p>
+<pre><code>DATA: diary.csv;                                          # data with names in first row
+# VARIABLES: person day pain sleep posaff female painaccept catastrophize stress;
+MISSING: NA;                                              # missing value code
+CLUSTERID: person;                                        # cluster-level identifier
+LATENT: person = b0j;                                     # define latent variables
+CENTER:
+  grandmean = sleep;                                      # center at grand mean
+MODEL:
+  level2:                                                 # model block label
+  b0j ~ intercept;                                        # level-2 model: random intercept
+  level1:                                                 # model block label
+  posaff ~ intercept@b0j sleep;                           # level-1 model
+SEED: 90291;                                              # random number seed
+BURN: 10000;                                              # warm-up iterations
+ITER: 10000;                                              # analysis iterations</code></pre>
+</div>
+<div id="output-3" class="section level2">
+<h2>Output</h2>
+<p><strong>Convergence</strong></p>
+<p>The highest PSR value in the final row should be below 1.05. The
+final value here is 1.001, and the smallest N_Eff value across all
+parameters is 1243.</p>
+<pre><code>BURN-IN POTENTIAL SCALE REDUCTION (PSR) OUTPUT:
+
+  NOTE: Rank-normalized Rhat (Vehtari et al., 2021) is being used.
+        This applies rank normalization and chain folding for robust
+        convergence detection across all chains.
+
+  Comparing iterations across 4 chains     Highest Rhat   Parameter #  
+                          251 to 500             1.037            13  
+                          501 to 1000            1.013            13  
+                          751 to 1500            1.006            13  
+                         1001 to 2000            1.004            13  
+                         1251 to 2500            1.005            13  
+                         1501 to 3000            1.004            13  
+                         1751 to 3500            1.005            13  
+                         2001 to 4000            1.004            13  
+                         2251 to 4500            1.003            10  
+                         2501 to 5000            1.006            13  
+                         2751 to 5500            1.003            13  
+                         3001 to 6000            1.002            13  
+                         3251 to 6500            1.004            13  
+                         3501 to 7000            1.002            10  
+                         3751 to 7500            1.002            13  
+                         4001 to 8000            1.003            13  
+                         4251 to 8500            1.002            13  
+                         4501 to 9000            1.001            11  
+                         4751 to 9500            1.002            11  
+                         5001 to 10000           1.001            11  </code></pre>
+<p><strong>Data Information</strong></p>
+<p>The <code>DATA INFORMATION</code> table displays the number of
+level-1 records and level-2 units, along with the missing data rates and
+patterns for the variables in this model.</p>
+<pre><code>DATA INFORMATION:
+
+  Level-2 identifier:       person
+  Sample Size:              2640
+  Level-2 Clusters:         131
+  Missing Data Info:
+
+                      Pattern #:       1     2     3
+                          miss % --------------------
+                   posaff =  7.6       -     M     -  
+                    sleep =  7.6       -     -     M  
+                                 --------------------
+                                 %  84.8   7.6   7.6</code></pre>
+<p><strong>Imputed Data Summaries</strong></p>
+<p>The <code>IMPUTED DATA SUMMARIES</code> section reports descriptive
+statistics for every manifest and latent variable in this model,
+averaged across MCMC iterations. The summaries describe the raw
+variables in their native metrics. The model centers sleep at the grand
+mean, but the table reports the daily scores as they appear in the
+data.</p>
+<pre><code>IMPUTED DATA SUMMARIES:
+
+  NOTE: Imputed data summaries are averaged across 10000 data sets.
+
+
+Variables                              Mean     StdDev        25%        50%        75%        Min        Max 
+                                ------------------------------------------------------------------------------
+
+  b0j                                 5.422      1.326      4.545      5.447      6.354      2.184      8.646 
+  posaff                              5.436      1.845      4.250      5.500      6.750     -0.153     10.365 
+  sleep                               5.455      2.190      4.000      6.000      7.000     -0.782     11.373 
+
+                                ------------------------------------------------------------------------------</code></pre>
+<p><strong>Level-2 Model for the Random Intercepts</strong></p>
+<p>The <code>Latent Variable: b0j</code> table summarizes the level-2
+equation.</p>
+<pre><code>OUTCOME MODEL ESTIMATES:
+
+Latent Variable:   b0j        
+
+Parameters                         Estimate     StdDev       2.5%      97.5%      ChiSq     PValue      N_Eff 
+                                ------------------------------------------------------------------------------
+Variances:                      
+  Residual Var.                       1.798      0.243      1.406      2.358        ---        ---   7603.772 
+
+Coefficients:                   
+  Intercept                           5.419      0.121      5.182      5.658   2021.586      0.000   8174.678 
+
+Standard Deviations:            
+  Residual SD                         1.341      0.089      1.186      1.535        ---        ---   7535.653 
+
+Proportion Variance Explained   
+  by Coefficients                     0.000      0.000      0.000      0.000        ---        ---        --- 
+  by Residual Variation               1.000      0.000      1.000      1.000        ---        ---        --- 
+
+                                ------------------------------------------------------------------------------</code></pre>
+<p>The <code>Intercept</code> row is the fixed intercept (<span class="math inline">\gamma_{00}</span>). The estimate of 5.42 is the
+mean of the adjusted affect means (each person’s expected affect on a
+day when sleep equals the sleep grand mean), because the level-1 daily
+sleep scores are centered at the sleep grand mean.</p>
+<p>The <code>Residual SD</code> row is the standard deviation of the
+level-2 residuals (<span class="math inline">\sigma_{u_0}</span>). The
+estimate of 1.34 is the average size of these residuals, so a typical
+person’s adjusted affect mean is 1.34 points from the fixed intercept.
+The <code>Residual Var.</code> row is its square (<span class="math inline">\sigma^2_{u_0}</span> = 1.80), the average squared
+residual.</p>
+<p><strong>Level-1 Model for Positive Affect</strong></p>
+<p>The <code>Outcome Variable: posaff</code> table summarizes the
+level-1 equation.</p>
+<pre><code>OUTCOME MODEL ESTIMATES:
+
+Outcome Variable:  posaff     
+
+Grand Mean Centered: sleep
+
+
+Parameters                         Estimate     StdDev       2.5%      97.5%      ChiSq     PValue      N_Eff 
+                                ------------------------------------------------------------------------------
+Variances:                      
+  Residual Var.                       1.531      0.045      1.444      1.621        ---        ---   6849.362 
+
+Coefficients:                   
+  b0j                               @ 1.000        ---        ---        ---        ---        ---        --- 
+  sleep                               0.064      0.016      0.033      0.094     16.669      0.000   2796.268 
+
+Standard Deviations:            
+  Residual SD                         1.237      0.018      1.202      1.273        ---        ---   6845.158 
+
+Standardized Coefficients:      
+  sleep                               0.113      0.027      0.058      0.165     17.043      0.000   2829.475 
+
+Proportion Variance Explained   
+  by Coefficients                     0.013      0.006      0.003      0.027        ---        ---   2787.063 
+  by Residual Variation               0.987      0.006      0.973      0.997        ---        ---   2787.063 
+
+                                ------------------------------------------------------------------------------</code></pre>
+<p>The <code>b0j</code> row shows a coefficient fixed at 1, which
+reflects that each person’s random intercept enters that person’s daily
+scores directly.</p>
+<p>The <code>sleep</code> row is the smushed slope (<span class="math inline">\beta_{1}</span>). The estimate of 0.06 combines the
+level-1 (within-person) slope of 0.05 and the level-2 (person-level)
+slope of 0.54 from the previous analysis into a single value. When the
+level-1 and level-2 slopes differ, as they do here, the combined slope
+is neither the within-cluster nor the between-cluster effect.</p>
+<p>The <code>Residual SD</code> row is the standard deviation of the
+level-1 residuals (<span class="math inline">\sigma_{\varepsilon}</span>). The estimate of 1.24
+is the average size of these residuals, so a typical daily score is 1.24
+points from its predicted value. The <code>Residual Var.</code> row is
+its square (<span class="math inline">\sigma^2_{\varepsilon}</span> =
+1.53), the average squared residual.</p>
+</div>
+</div>
 <div id="model-comparison" class="section level1">
 <h1>Model Comparison</h1>
 <p>The table below collects the estimates from the four models.</p>
 <table>
 <colgroup>
-<col width="37%" />
-<col width="13%" />
-<col width="13%" />
-<col width="15%" />
-<col width="19%" />
+<col width="39%" />
+<col width="14%" />
+<col width="14%" />
+<col width="20%" />
+<col width="9%" />
 </colgroup>
 <thead>
 <tr class="header">
 <th align="left">Parameter</th>
 <th align="right">Empty Model</th>
 <th align="right">Within Only</th>
-<th align="right">Between Only</th>
 <th align="right">Within + Between</th>
+<th align="right">Smushed</th>
 </tr>
 </thead>
 <tbody>
@@ -4537,35 +4312,42 @@ variance explained by the within-cluster predictor.</p>
 <td align="left">Fixed intercept</td>
 <td align="right">5.42</td>
 <td align="right">5.42</td>
-<td align="right">5.41</td>
+<td align="right">5.42</td>
 <td align="right">5.42</td>
 </tr>
 <tr class="even">
 <td align="left">Sleep (within-person)</td>
 <td align="right">––</td>
 <td align="right">0.05</td>
-<td align="right">––</td>
 <td align="right">0.05</td>
+<td align="right">––</td>
 </tr>
 <tr class="odd">
 <td align="left">Sleep (between-person)</td>
 <td align="right">––</td>
 <td align="right">––</td>
 <td align="right">0.54</td>
-<td align="right">0.54</td>
+<td align="right">––</td>
 </tr>
 <tr class="even">
-<td align="left">Residual intercept variance</td>
-<td align="right">1.95</td>
-<td align="right">1.91</td>
-<td align="right">1.37</td>
-<td align="right">1.38</td>
+<td align="left">Sleep (raw scores)</td>
+<td align="right">––</td>
+<td align="right">––</td>
+<td align="right">––</td>
+<td align="right">0.06</td>
 </tr>
 <tr class="odd">
+<td align="left">Residual intercept variance</td>
+<td align="right">1.92</td>
+<td align="right">1.91</td>
+<td align="right">1.38</td>
+<td align="right">1.80</td>
+</tr>
+<tr class="even">
 <td align="left">Residual within-person variance</td>
 <td align="right">1.54</td>
 <td align="right">1.53</td>
-<td align="right">1.54</td>
+<td align="right">1.53</td>
 <td align="right">1.53</td>
 </tr>
 </tbody>
@@ -4581,9 +4363,6 @@ CRC Press.</p>
 <p>Karoly, P., Okun, M. A., Enders, C., &amp; Tennen, H. (2014). Effects
 of pain intensity on goal schemas and goal pursuit: A daily diary study.
 <em>Health Psychology, 33</em>(9), 968–976. <a href="https://doi.org/10.1037/hea0000093" class="uri">https://doi.org/10.1037/hea0000093</a></p>
-<p>Snijders, T. A. B., &amp; Bosker, R. J. (2012). <em>Multilevel
-analysis: An introduction to basic and advanced multilevel modeling</em>
-(2nd ed.). Sage.</p>
 </div>
 
 

@@ -15,15 +15,15 @@ diary <- read.csv(filepath)
 model1 <- rblimp(
   data = diary,
   clusterid = 'person',
-  latent = 'person = b0c',
+  latent = 'person = b0j',
   center = '
     groupmean = sleep;                                    # center at latent group means
     grandmean = sleep.mean;                               # center at grand means',
   model = '
     level2:                                               # model block label
-    b0c ~ intercept sleep.mean;                           # level-2 model: random intercept
+    b0j ~ intercept sleep.mean;                           # level-2 model: random intercept
     level1:                                               # model block label
-    posaff ~ intercept@b0c sleep;                         # level-1 model',
+    posaff ~ intercept@b0j sleep;                         # level-1 model',
   seed = 90291,
   burn = 10000,
   iter = 10000)

@@ -4,17 +4,17 @@ DATA: worksat.csv;                                        # data with names in f
 MISSING: NA;                                              # missing value code
 CLUSTERID: team;                                          # cluster-level identifier
 ORDINAL: male;                                            # binary and ordinal variables
-LATENT: team = b0c b1c;                                   # define latent variables
+LATENT: team = b0j b1j;                                   # define latent variables
 CENTER:
   groupmean = lmx;                                        # center at latent group means
   grandmean = lmx.mean climate;                           # center at grand means
 MODEL:
   level2:                                                 # model block label
-  b0c ~ intercept lmx.mean climate;                       # level-2 model: random intercept
-  b1c ~ intercept;                                        # level-2 model: random slope
-  b0c ~~ b1c;                                             # random effect correlation
+  b0j ~ intercept lmx.mean climate;                       # level-2 model: random intercept
+  b1j ~ intercept;                                        # level-2 model: random slope
+  b0j ~~ b1j;                                             # random effect correlation
   level1:                                                 # model block label
-  empower ~ intercept@b0c lmx@b1c male;                   # level-1 model
+  empower ~ intercept@b0j lmx@b1j male;                   # level-1 model
 SEED: 90291;                                              # random number seed
 BURN: 10000;                                              # warm-up iterations
 ITER: 10000;                                              # analysis iterations

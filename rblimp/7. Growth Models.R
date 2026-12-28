@@ -25,16 +25,16 @@ ggplot(clinicaltrial, aes(x = week, y = severity, color = factor(drug))) +
 model2 <- rblimp(
   data = clinicaltrial,
   clusterid = 'person',
-  latent = 'person = b0c b1c',
+  latent = 'person = b0j b1j',
   transform = 'time = week - 2',
   model = '
     level2:                                               # model block label
-    b0c ~ intercept;                                      # level-2 model: random intercept
-    b1c ~ intercept;                                      # level-2 model: random slope
-    b0c ~~ b1c;                                           # random effect correlation
+    b0j ~ intercept;                                      # level-2 model: random intercept
+    b1j ~ intercept;                                      # level-2 model: random slope
+    b0j ~~ b1j;                                           # random effect correlation
     level1:                                               # model block label
-    severity ~ intercept@b0c time@b1c;                    # level-1 model',
-  simple = 'time | b1c@quantile',
+    severity ~ intercept@b0j time@b1j;                    # level-1 model',
+  simple = 'time | b1j@quantile',
   seed = 90291,
   burn = 10000,
   iter = 10000,
@@ -50,7 +50,7 @@ distribution_plots(model2)
 diagnostic_plots(model2)
 
 # plot growth curves at the 16th, 50th, and 84th percentiles of the random slopes
-simple_plot(severity ~ time | b1c, model2)
+simple_plot(severity ~ time | b1j, model2)
 
 # GROUP-BY-TIME REPEATED MEASURES ANALYSIS ----
 
@@ -60,12 +60,12 @@ model3 <- rblimp(
   clusterid = 'person',
   ordinal = 'drug',
   nominal = 'week',
-  latent = 'person = b0c',
+  latent = 'person = b0j',
   model = '
     level2:                                               # model block label
-    b0c ~ intercept drug;                                 # level-2 model: random intercept
+    b0j ~ intercept drug;                                 # level-2 model: random intercept
     level1:                                               # model block label
-    severity ~ intercept@b0c week week*drug;              # level-1 model',
+    severity ~ intercept@b0j week week*drug;              # level-1 model',
   simple = 'week | drug',
   seed = 90291,
   burn = 10000,
@@ -91,15 +91,15 @@ model4 <- rblimp(
   data = clinicaltrial,
   clusterid = 'person',
   ordinal = 'drug',
-  latent = 'person = b0c b1c',
+  latent = 'person = b0j b1j',
   transform = 'time = week - 2',
   model = '
     level2:                                               # model block label
-    b0c ~ intercept drug;                                 # level-2 model: random intercept
-    b1c ~ intercept drug;                                 # level-2 model: random slope
-    b0c ~~ b1c;                                           # random effect correlation
+    b0j ~ intercept drug;                                 # level-2 model: random intercept
+    b1j ~ intercept drug;                                 # level-2 model: random slope
+    b0j ~~ b1j;                                           # random effect correlation
     level1:                                               # model block label
-    severity ~ intercept@b0c time@b1c;                    # level-1 model',
+    severity ~ intercept@b0j time@b1j;                    # level-1 model',
   simple = 'time | drug',
   seed = 90291,
   burn = 10000,
@@ -125,15 +125,15 @@ simple_plot(severity ~ time | drug, model4)
 model5 <- rblimp(
   data = clinicaltrial,
   clusterid = 'person',
-  latent = 'person = b0c b1c',
+  latent = 'person = b0j b1j',
   transform = 'time = week - 2',
   model = '
     level2:                                               # model block label
-    b0c ~ intercept;                                      # level-2 model: random intercept
-    b1c ~ intercept;                                      # level-2 model: random slope
-    b0c ~~ b1c;                                           # random effect correlation
+    b0j ~ intercept;                                      # level-2 model: random intercept
+    b1j ~ intercept;                                      # level-2 model: random slope
+    b0j ~~ b1j;                                           # random effect correlation
     level1:                                               # model block label
-    severity ~ intercept@b0c time@b1c time^2;             # level-1 model',
+    severity ~ intercept@b0j time@b1j time^2;             # level-1 model',
   seed = 90291,
   burn = 10000,
   iter = 10000,
@@ -155,15 +155,15 @@ model6 <- rblimp(
   data = clinicaltrial,
   clusterid = 'person',
   ordinal = 'drug',
-  latent = 'person = b0c b1c',
+  latent = 'person = b0j b1j',
   transform = 'time = week - 2',
   model = '
     level2:                                               # model block label
-    b0c ~ intercept drug;                                 # level-2 model: random intercept
-    b1c ~ intercept drug;                                 # level-2 model: random slope
-    b0c ~~ b1c;                                           # random effect correlation
+    b0j ~ intercept drug;                                 # level-2 model: random intercept
+    b1j ~ intercept drug;                                 # level-2 model: random slope
+    b0j ~~ b1j;                                           # random effect correlation
     level1:                                               # model block label
-    severity ~ intercept@b0c time@b1c time^2 time^2*drug;  # level-1 model',
+    severity ~ intercept@b0j time@b1j time^2 time^2*drug;  # level-1 model',
   seed = 90291,
   burn = 10000,
   iter = 10000,
@@ -184,18 +184,18 @@ diagnostic_plots(model6)
 model7 <- rblimp(
   data = clinicaltrial,
   clusterid = 'person',
-  latent = 'person = b0c b2c',
+  latent = 'person = b0j b2j',
   transform = '
     time = week - 2;                                      # center time at week 2
     phase1 = ifelse(time < 0, time, 0);                   # time before week 2
     phase2 = ifelse(time < 0, 0, time);                   # time after week 2',
   model = '
     level2:                                               # model block label
-    b0c ~ intercept;                                      # level-2 model: random intercept
-    b2c ~ intercept;                                      # level-2 model: random slope
-    b0c ~~ b2c;                                           # random effect correlation
+    b0j ~ intercept;                                      # level-2 model: random intercept
+    b2j ~ intercept;                                      # level-2 model: random slope
+    b0j ~~ b2j;                                           # random effect correlation
     level1:                                               # model block label
-    severity ~ intercept@b0c phase1 phase2@b2c;           # level-1 model',
+    severity ~ intercept@b0j phase1 phase2@b2j;           # level-1 model',
   seed = 90291,
   burn = 10000,
   iter = 10000,
@@ -217,18 +217,18 @@ model8 <- rblimp(
   data = clinicaltrial,
   clusterid = 'person',
   ordinal = 'drug',
-  latent = 'person = b0c b2c',
+  latent = 'person = b0j b2j',
   transform = '
     time = week - 2;                                      # center time at week 2
     phase1 = ifelse(time < 0, time, 0);                   # time before week 2
     phase2 = ifelse(time < 0, 0, time);                   # time after week 2',
   model = '
     level2:                                               # model block label
-    b0c ~ intercept drug;                                 # level-2 model: random intercept
-    b2c ~ intercept drug;                                 # level-2 model: random slope
-    b0c ~~ b2c;                                           # random effect correlation
+    b0j ~ intercept drug;                                 # level-2 model: random intercept
+    b2j ~ intercept drug;                                 # level-2 model: random slope
+    b0j ~~ b2j;                                           # random effect correlation
     level1:                                               # model block label
-    severity ~ intercept@b0c phase1 phase2@b2c phase1*drug;  # level-1 model',
+    severity ~ intercept@b0j phase1 phase2@b2j phase1*drug;  # level-1 model',
   seed = 90291,
   burn = 10000,
   iter = 10000,

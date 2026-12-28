@@ -19,17 +19,17 @@ model <- rblimp(
   data = worksat,
   clusterid = 'team',
   ordinal = 'male',
-  latent = 'team = b0c b1c',
+  latent = 'team = b0j b1j',
   center = '
     groupmean = lmx;                                      # center at latent group means
     grandmean = lmx.mean climate;                         # center at grand means',
   model = '
     level2:                                               # model block label
-    b0c ~ intercept lmx.mean climate;                     # level-2 model: random intercept
-    b1c ~ intercept;                                      # level-2 model: random slope
-    b0c ~~ b1c;                                           # random effect correlation
+    b0j ~ intercept lmx.mean climate;                     # level-2 model: random intercept
+    b1j ~ intercept;                                      # level-2 model: random slope
+    b0j ~~ b1j;                                           # random effect correlation
     level1:                                               # model block label
-    empower ~ intercept@b0c lmx@b1c male;                 # level-1 model',
+    empower ~ intercept@b0j lmx@b1j male;                 # level-1 model',
   seed = 90291,
   burn = 10000,
   iter = 10000,

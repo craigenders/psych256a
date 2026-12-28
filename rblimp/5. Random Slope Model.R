@@ -12,25 +12,12 @@ worksat <- read.csv(filepath)
 
 # INTRACLASS CORRELATIONS ----
 
-# empty model for the outcome and the level-1 predictors, with one random intercept per variable
+# empty model for the outcome and the level-1 predictors (shortcut specification)
 model1 <- rblimp(
   data = worksat,
   clusterid = 'team',
   ordinal = 'male',
-  latent = 'team = b0c_empower b0c_lmx b0c_male',
-  model = '
-    level2:                                               # model block label
-    intercept -> b0c_empower b0c_lmx b0c_male;            # grand means
-    b0c_empower b0c_lmx b0c_male ~~ b0c_empower b0c_lmx b0c_male;  # random intercept correlations
-    level1:                                               # model block label
-    empower ~ intercept@b0c_empower;                      # level-1 model
-    lmx ~ intercept@b0c_lmx;                              # level-1 model
-    male ~ intercept@b0c_male;                            # level-1 model (probit)
-    empower lmx male ~~ empower lmx male;                 # within-cluster correlations',
-  parameters = '
-    icc_empower = b0c_empower.totalvar / (b0c_empower.totalvar + empower.totalvar);
-    icc_lmx = b0c_lmx.totalvar / (b0c_lmx.totalvar + lmx.totalvar);
-    icc_male = b0c_male.totalvar / (b0c_male.totalvar + 1);',
+  model = '{ empower lmx male } ~ intercept',
   seed = 90291,
   burn = 10000,
   iter = 10000,
@@ -52,15 +39,15 @@ model2 <- rblimp(
   data = worksat,
   clusterid = 'team',
   ordinal = 'male',
-  latent = 'team = b0c',
+  latent = 'team = b0j',
   center = '
     groupmean = lmx;                                      # center at latent group means
     grandmean = lmx.mean climate;                         # center at grand means',
   model = '
     level2:                                               # model block label
-    b0c ~ intercept lmx.mean climate;                     # level-2 model: random intercept
+    b0j ~ intercept lmx.mean climate;                     # level-2 model: random intercept
     level1:                                               # model block label
-    empower ~ intercept@b0c lmx male;                     # level-1 model',
+    empower ~ intercept@b0j lmx male;                     # level-1 model',
   seed = 90291,
   burn = 10000,
   iter = 10000,
@@ -83,18 +70,18 @@ model3 <- rblimp(
   data = worksat,
   clusterid = 'team',
   ordinal = 'male',
-  latent = 'team = b0c b1c',
+  latent = 'team = b0j b1j',
   center = '
     groupmean = lmx;                                      # center at latent group means
     grandmean = lmx.mean climate;                         # center at grand means',
   model = '
     level2:                                               # model block label
-    b0c ~ intercept lmx.mean climate;                     # level-2 model: random intercept
-    b1c ~ intercept;                                      # level-2 model: random slope
-    b0c ~~ b1c;                                           # random effect correlation
+    b0j ~ intercept lmx.mean climate;                     # level-2 model: random intercept
+    b1j ~ intercept;                                      # level-2 model: random slope
+    b0j ~~ b1j;                                           # random effect correlation
     level1:                                               # model block label
-    empower ~ intercept@b0c lmx@b1c male;                 # level-1 model',
-  simple = 'lmx | b1c@quantile',
+    empower ~ intercept@b0j lmx@b1j male;                 # level-1 model',
+  simple = 'lmx | b1j@quantile',
   seed = 90291,
   burn = 10000,
   iter = 10000,
@@ -107,7 +94,7 @@ rsquare_mlm(model3, 'empower')
 # PLOTS FOR MODEL 3 ----
 
 # team regression lines at the quartiles of the slope distribution
-simple_plot(empower ~ lmx | b1c, model3)
+simple_plot(empower ~ lmx | b1j, model3)
 
 # distribution and diagnostic plots
 distribution_plots(model3)
@@ -120,21 +107,21 @@ model4 <- rblimp(
   data = worksat,
   clusterid = 'team',
   ordinal = 'male',
-  latent = 'team = b0c b1c b2c',
+  latent = 'team = b0j b1j b2j',
   center = '
     groupmean = lmx;                                      # center at latent group means
     grandmean = lmx.mean climate;                         # center at grand means',
   model = '
     level2:                                               # model block label
-    b0c ~ intercept lmx.mean climate;                     # level-2 model: random intercept
-    b1c ~ intercept;                                      # level-2 model: random slope for lmx
-    b2c ~ intercept;                                      # level-2 model: random slope for male
-    b0c b1c b2c ~~ b0c b1c b2c;                           # random effect correlations
+    b0j ~ intercept lmx.mean climate;                     # level-2 model: random intercept
+    b1j ~ intercept;                                      # level-2 model: random slope for lmx
+    b2j ~ intercept;                                      # level-2 model: random slope for male
+    b0j b1j b2j ~~ b0j b1j b2j;                           # random effect correlations
     level1:                                               # model block label
-    empower ~ intercept@b0c lmx@b1c male@b2c;             # level-1 model',
+    empower ~ intercept@b0j lmx@b1j male@b2j;             # level-1 model',
   simple = c(
-    'lmx | b1c@quantile',
-    'male | b2c@quantile'),
+    'lmx | b1j@quantile',
+    'male | b2j@quantile'),
   seed = 90291,
   burn = 10000,
   iter = 10000,
@@ -147,8 +134,8 @@ rsquare_mlm(model4, 'empower')
 # PLOTS FOR MODEL 4 ----
 
 # team regression lines at the 16th, 50th, and 84th percentiles of each slope distribution
-simple_plot(empower ~ lmx | b1c, model4)
-simple_plot(empower ~ male | b2c, model4)
+simple_plot(empower ~ lmx | b1j, model4)
+simple_plot(empower ~ male | b2j, model4)
 
 # distribution and diagnostic plots
 distribution_plots(model4)

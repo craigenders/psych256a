@@ -11,22 +11,11 @@ diary <- read.csv(filepath)
 
 # INTRACLASS CORRELATIONS ----
 
-# empty model for the outcome and the predictor, with one random intercept per variable
+# empty model for the outcome and the predictor (shortcut specification)
 model1 <- rblimp(
   data = diary,
   clusterid = 'person',
-  latent = 'person = b0c_posaff b0c_sleep',
-  model = '
-    level2:                                               # model block label
-    intercept -> b0c_posaff b0c_sleep;                    # grand means
-    b0c_posaff ~~ b0c_sleep;                              # random intercept correlations
-    level1:                                               # model block label
-    posaff ~ intercept@b0c_posaff;                        # level-1 model
-    sleep ~ intercept@b0c_sleep;                          # level-1 model
-    posaff ~~ sleep;                                      # within-cluster correlations',
-  parameters = '
-    icc_posaff = b0c_posaff.totalvar / (b0c_posaff.totalvar + posaff.totalvar);
-    icc_sleep = b0c_sleep.totalvar / (b0c_sleep.totalvar + sleep.totalvar);',
+  model = '{ posaff sleep } ~ intercept',
   seed = 90291,
   burn = 10000,
   iter = 10000)
@@ -40,13 +29,13 @@ output(model1)
 model2 <- rblimp(
   data = diary,
   clusterid = 'person',
-  latent = 'person = b0c',
+  latent = 'person = b0j',
   center = 'groupmean = sleep',
   model = '
     level2:                                               # model block label
-    b0c ~ intercept;                                      # level-2 model: random intercept
+    b0j ~ intercept;                                      # level-2 model: random intercept
     level1:                                               # model block label
-    posaff ~ intercept@b0c sleep;                         # level-1 model',
+    posaff ~ intercept@b0j sleep;                         # level-1 model',
   seed = 90291,
   burn = 10000,
   iter = 10000)
@@ -54,19 +43,21 @@ model2 <- rblimp(
 # print output
 output(model2)
 
-# BETWEEN-CLUSTER PREDICTOR ----
+# WITHIN-CLUSTER AND BETWEEN-CLUSTER PREDICTORS ----
 
-# between-person sleep (latent group mean) as a predictor
+# disaggregated model with within-person and between-person sleep
 model3 <- rblimp(
   data = diary,
   clusterid = 'person',
-  latent = 'person = b0c',
-  center = 'grandmean = sleep.mean',
+  latent = 'person = b0j',
+  center = '
+    groupmean = sleep;                                    # center at latent group means
+    grandmean = sleep.mean;                               # center at grand means',
   model = '
     level2:                                               # model block label
-    b0c ~ intercept sleep.mean;                           # level-2 model: random intercept
+    b0j ~ intercept sleep.mean;                           # level-2 model: random intercept
     level1:                                               # model block label
-    posaff ~ intercept@b0c;                               # level-1 model',
+    posaff ~ intercept@b0j sleep;                         # level-1 model',
   seed = 90291,
   burn = 10000,
   iter = 10000)
@@ -74,21 +65,19 @@ model3 <- rblimp(
 # print output
 output(model3)
 
-# WITHIN-CLUSTER AND BETWEEN-CLUSTER PREDICTORS ----
+# RAW LEVEL-1 PREDICTOR (SMUSHED MODEL) ----
 
-# disaggregated model with within-person and between-person sleep
+# raw sleep scores as a predictor, centered at the grand mean
 model4 <- rblimp(
   data = diary,
   clusterid = 'person',
-  latent = 'person = b0c',
-  center = '
-    groupmean = sleep;                                    # center at latent group means
-    grandmean = sleep.mean;                               # center at grand means',
+  latent = 'person = b0j',
+  center = 'grandmean = sleep',
   model = '
     level2:                                               # model block label
-    b0c ~ intercept sleep.mean;                           # level-2 model: random intercept
+    b0j ~ intercept;                                      # level-2 model: random intercept
     level1:                                               # model block label
-    posaff ~ intercept@b0c sleep;                         # level-1 model',
+    posaff ~ intercept@b0j sleep;                         # level-1 model',
   seed = 90291,
   burn = 10000,
   iter = 10000)

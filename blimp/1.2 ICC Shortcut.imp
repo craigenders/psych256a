@@ -1,0 +1,9 @@
+# 1.2 ICC SHORTCUT
+
+DATA: diary.csv;                                          # data with names in first row
+MISSING: NA;                                              # missing value code
+CLUSTERID: person;                                        # cluster-level identifier
+MODEL: posaff ~ intercept;                                # empty model for the outcome
+SEED: 90291;                                              # random number seed
+BURN: 10000;                                              # warm-up iterations
+ITER: 10000;                                              # analysis iterations
